@@ -3,134 +3,270 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AbdDev | عبدالباسط خضير — الموقع الرسمي</title>
-<meta name="description" content="الموقع الرسمي لعبدالباسط خضير (AbdDev) — مطور iOS وصانع محتوى من العراق. توقيع تطبيقات IPA وبروكسي MTProto مجاني.">
+<title>موقّع IPA: وقّع تطبيقاتك | AbdDev</title>
+<meta name="description" content="وقّع ملفات IPA بشهادتك الخاصة من الآيفون مباشرة مع تطبيق Lube من AbdDev — بدون كمبيوتر.">
 <link rel="icon" href="https://github.com/O87l.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f7f9fc; --card:#ffffff; --line:#e3e9f2; --txt:#0f1c2e; --mut:#5b6b82;
-    --acc:#0d9488; --acc-d:#0f766e; --soft:#eef6f5; --grn:#16a34a;
+    --bg-base:#080809; --bg-surface:#0f0f11; --bg-elevated:#161618; --bg-overlay:#1c1c1f;
+    --border-subtle:rgba(255,255,255,.06); --border-default:rgba(255,255,255,.1); --border-strong:rgba(255,255,255,.18);
+    --orange-core:#e8601a; --orange-deep:#c94b0a; --orange-vivid:#ff7a3d; --orange-bright:#ff9d6e;
+    --orange-glow:rgba(232,96,26,.18); --orange-glow-strong:rgba(232,96,26,.35);
+    --success:#22c55e;
+    --text-primary:#f0ede8; --text-secondary:#8a8a8f; --text-tertiary:#808085; --text-accent:#ff7a3d;
+    --radius-sm:6px; --radius-md:10px; --radius-lg:16px; --radius-xl:24px;
+    --font-display:'Bricolage Grotesque','Segoe UI',Tahoma,sans-serif;
+    --font-body:'Figtree','Segoe UI',Tahoma,Arial,sans-serif;
+    --transition:.2s cubic-bezier(.4,0,.2,1);
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:"Segoe UI",-apple-system,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.75}
-  .container{max-width:760px;margin:0 auto;padding:0 20px}
+  body{background:var(--bg-base);color:var(--text-primary);font-family:var(--font-body);font-size:15px;line-height:1.65;overflow-x:hidden;min-height:100vh}
+  a{color:inherit}
+  .container{max-width:880px;margin:0 auto;padding:0 20px}
 
-  header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
-  .nav{display:flex;align-items:center;justify-content:space-between;height:62px}
-  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--txt)}
-  .brand img{width:36px;height:36px;border-radius:10px;border:1px solid var(--line)}
-  .brand b{font-size:18px}
-  .brand b span{color:var(--acc)}
-  .nav .links{display:flex;gap:22px}
-  .nav .links a{text-decoration:none;color:var(--mut);font-size:14px;font-weight:700}
-  .nav .links a:hover{color:var(--txt)}
-  @media(max-width:560px){.nav .links{display:none}}
+  /* ===== Nav ===== */
+  nav{border-bottom:1px solid var(--border-subtle);background:rgba(8,8,9,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);position:sticky;top:0;z-index:50}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:60px;max-width:1120px;margin:0 auto;padding:0 22px}
+  .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .nav-logo img{width:32px;height:32px;border-radius:9px;border:1px solid var(--border-default)}
+  .nav-logo-text{font-family:var(--font-display);font-weight:800;font-size:18px;letter-spacing:.2px}
+  .nav-logo-text span{color:var(--text-accent)}
+  .nav-links{display:flex;gap:26px;align-items:center}
+  .nav-links a{text-decoration:none;color:var(--text-secondary);font-size:14px;font-weight:600;transition:color var(--transition)}
+  .nav-links a:hover{color:var(--text-primary)}
+  .nav-cta{background:var(--orange-core);color:#fff !important;padding:8px 18px;border-radius:var(--radius-md);font-weight:700}
+  .nav-cta:hover{background:var(--orange-deep)}
+  @media(max-width:600px){.nav-links a:not(.nav-cta){display:none}}
 
-  .hero{text-align:center;padding:58px 0 6px}
-  .hero img.ava{width:104px;height:104px;border-radius:30px;object-fit:cover;border:1px solid var(--line);box-shadow:0 16px 36px rgba(15,28,46,.12)}
-  .hero h1{font-size:34px;font-weight:900;line-height:1.35;margin-top:20px}
-  .hero h1 .en{display:block;font-size:15px;font-weight:800;color:var(--acc);letter-spacing:4px;margin-top:6px;direction:ltr}
-  .hero p{color:var(--mut);font-size:16.5px;max-width:540px;margin:12px auto 0}
-  .hero .cta{display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap}
-  .btn{display:inline-block;text-decoration:none;font-weight:800;font-size:15.5px;padding:13px 28px;border-radius:12px;transition:transform .15s ease, background .15s ease}
-  .btn:active{transform:scale(.97)}
-  .btn.primary{background:var(--acc);color:#fff;box-shadow:0 10px 24px rgba(13,148,136,.3)}
-  .btn.primary:hover{background:var(--acc-d)}
-  .btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--txt)}
+  /* ===== Page header ===== */
+  header.page{text-align:center;padding:64px 20px 0;margin-bottom:40px}
+  header.page .back{color:var(--text-secondary);text-decoration:none;font-size:13.5px;font-weight:600}
+  header.page .back:hover{color:var(--text-accent)}
+  header.page h1{font-family:var(--font-display);font-size:40px;font-weight:800;line-height:1.25;margin-top:16px}
+  header.page h1 em{font-style:normal;color:var(--text-accent)}
+  header.page p{color:var(--text-secondary);font-size:16.5px;max-width:600px;margin:14px auto 0;line-height:1.8}
 
-  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 30px;margin-top:22px}
-  section .kicker{font-size:12.5px;font-weight:800;color:var(--acc);letter-spacing:1px;margin-bottom:4px}
-  section h2{font-size:21px;font-weight:900;margin-bottom:10px}
-  section p{color:var(--mut);font-size:15.5px}
-  section p b, section li b{color:var(--txt)}
-  section ul, section ol{margin:8px 22px 0 0;color:var(--mut);font-size:15.5px}
-  section li{margin-bottom:7px}
-  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;direction:ltr;unicode-bidi:embed;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--acc-d)}
+  /* ===== Signer card ===== */
+  .signer{
+    background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-xl);
+    padding:30px;box-shadow:0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.4), 0 0 90px var(--orange-glow);
+  }
+  .form-label{display:block;font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:9px}
+  .form-label .required{color:var(--orange-vivid)}
+  .form-label small{display:block;color:var(--text-tertiary);font-weight:500;font-size:12.5px;margin-top:2px}
+  .form-group{margin-bottom:20px}
+  .upload-zone{
+    border:1.5px dashed var(--border-strong);border-radius:var(--radius-lg);background:var(--bg-elevated);
+    padding:22px;text-align:center;transition:border-color var(--transition), background var(--transition);
+  }
+  .upload-zone:hover{border-color:var(--orange-core);background:var(--bg-overlay)}
+  .upload-icon{font-size:26px;margin-bottom:6px}
+  .upload-text{font-weight:700;font-size:15px}
+  .upload-text span{color:var(--text-accent)}
+  .upload-filename{color:var(--text-tertiary);font-size:12.5px;margin-top:3px;direction:ltr}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.form-row{grid-template-columns:1fr}}
+  .option-toggle{
+    display:flex;align-items:flex-start;gap:12px;background:var(--bg-elevated);border:1px solid var(--border-subtle);
+    border-radius:var(--radius-lg);padding:16px 18px;
+  }
+  .option-toggle .dot{flex:none;width:20px;height:20px;border-radius:50%;background:var(--orange-core);box-shadow:0 0 14px var(--orange-glow-strong);margin-top:3px;position:relative}
+  .option-toggle .dot::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff}
+  .option-toggle-title{font-weight:700;font-size:14.5px}
+  .option-toggle-copy{color:var(--text-secondary);font-size:13.5px;line-height:1.7}
+  .sign-btn{
+    display:block;width:100%;text-align:center;text-decoration:none;border:none;cursor:pointer;
+    background:linear-gradient(180deg,var(--orange-vivid),var(--orange-core));color:#fff;
+    font-family:var(--font-body);font-weight:800;font-size:17px;padding:16px;border-radius:var(--radius-lg);
+    box-shadow:0 14px 34px var(--orange-glow-strong);transition:transform var(--transition), filter var(--transition);margin-top:6px;
+  }
+  .sign-btn:hover{filter:brightness(1.07)}
+  .sign-btn:active{transform:scale(.985)}
+  .privacy{color:var(--text-tertiary);font-size:13px;text-align:center;margin-top:16px;line-height:1.8}
+  .privacy b{color:var(--text-secondary)}
+
+  /* ===== Content sections ===== */
+  main section{padding:34px 2px 6px}
+  main h2{font-family:var(--font-display);font-size:24px;font-weight:800;margin-bottom:12px}
+  main p{color:var(--text-secondary);font-size:15.5px;line-height:1.9}
+  main p b, main li b{color:var(--text-primary)}
+  main ul, main ol{color:var(--text-secondary);font-size:15.5px;line-height:1.9;margin:6px 20px 0 0}
+  main li{margin-bottom:8px}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;direction:ltr;unicode-bidi:embed;background:var(--bg-overlay);border:1px solid var(--border-default);border-radius:var(--radius-sm);padding:1px 7px;color:var(--orange-bright)}
   .steps{counter-reset:step;list-style:none;margin-right:0}
-  .steps li{counter-increment:step;position:relative;padding-right:46px;margin-bottom:15px;color:var(--mut)}
-  .steps li::before{content:counter(step);position:absolute;right:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
-  .steps li b{display:block;color:var(--txt);font-size:16px}
-  section .dl{margin-top:18px}
-  .proxy-sec{border-color:#bbe6c8;background:linear-gradient(180deg,#f4fdf7,#ffffff)}
-  .proxy-sec .kicker{color:var(--grn)}
-  .btn.green{background:var(--grn);color:#fff;box-shadow:0 10px 24px rgba(22,163,74,.28)}
+  .steps li{counter-increment:step;position:relative;padding-right:44px;margin-bottom:14px}
+  .steps li::before{content:counter(step);position:absolute;right:0;top:3px;width:28px;height:28px;border-radius:50%;background:var(--orange-core);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;box-shadow:0 0 16px var(--orange-glow)}
 
-  footer{margin-top:44px;border-top:1px solid var(--line);padding:26px 0 34px;text-align:center}
-  footer .socials{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
-  footer .socials a{text-decoration:none;color:var(--txt);font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 18px}
-  footer .socials a:hover{border-color:var(--acc);color:var(--acc-d)}
-  footer p{color:var(--mut);font-size:13px}
+  .proxy-strip{
+    margin-top:34px;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-xl);
+    padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  }
+  .proxy-strip h3{font-family:var(--font-display);font-size:19px;font-weight:800;margin-bottom:4px}
+  .proxy-strip p{color:var(--text-secondary);font-size:14.5px;max-width:520px}
+  .proxy-strip .pbtn{
+    text-decoration:none;font-weight:800;font-size:15px;color:#fff;background:var(--success);
+    padding:12px 24px;border-radius:var(--radius-md);white-space:nowrap;box-shadow:0 10px 26px rgba(34,197,94,.25);
+  }
+
+  /* ===== Footer ===== */
+  footer{border-top:1px solid var(--border-subtle);margin-top:64px;background:var(--bg-surface)}
+  .footer-in{max-width:1120px;margin:0 auto;padding:38px 22px 30px;display:flex;justify-content:space-between;gap:26px;flex-wrap:wrap}
+  .footer-col-title{font-weight:800;font-size:14px;margin-bottom:12px;font-family:var(--font-display)}
+  .footer-links{list-style:none}
+  .footer-links li{margin-bottom:8px}
+  .footer-links a{color:var(--text-secondary);text-decoration:none;font-size:14px}
+  .footer-links a:hover{color:var(--text-accent)}
+  .footer-brand{max-width:300px;color:var(--text-secondary);font-size:14px;line-height:1.8}
+  .footer-brand .nav-logo{margin-bottom:10px}
+  .footer-copyright{border-top:1px solid var(--border-subtle);text-align:center;color:var(--text-tertiary);font-size:12.5px;padding:16px}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="container nav">
-    <a class="brand" href="#">
+<nav>
+  <div class="nav-in">
+    <a class="nav-logo" href="#">
       <img src="https://github.com/O87l.png" alt="AbdDev">
-      <b>Abd<span>Dev</span></b>
+      <span class="nav-logo-text">Abd<span>Dev</span></span>
     </a>
-    <nav class="links">
-      <a href="#signing">توقيع التطبيقات</a>
+    <div class="nav-links">
+      <a href="#signer">الموقّع</a>
+      <a href="#how">طريقة التوقيع</a>
       <a href="#proxy">البروكسي</a>
-      <a href="#contact">تواصل</a>
-    </nav>
+      <a class="nav-cta" href="https://t.me/ipafilesfor">تيليغرام</a>
+    </div>
   </div>
+</nav>
+
+<header class="page">
+  <h1>موقّع IPA: وقّع <em>تطبيقاتك</em> بشهادتك</h1>
+  <p>اختر تطبيقاً ووقّعه بشهادتك الخاصة مع Lube، واحصل على نسخة جاهزة للتثبيت على جهازك — كل شي يتم على الآيفون نفسه.</p>
 </header>
 
 <div class="container">
+  <main>
 
-  <div class="hero">
-    <img class="ava" src="https://github.com/O87l.png" alt="عبدالباسط خضير">
-    <h1>عبدالباسط خضير<span class="en">ABDDEV</span></h1>
-    <p>مطور تطبيقات iOS وصانع محتوى تقني من العراق. هذا موقعي الرسمي — خدماتي وأدواتي في مكان واحد.</p>
-    <div class="cta">
-      <a class="btn primary" href="#signing">توقيع التطبيقات</a>
-      <a class="btn ghost" href="https://t.me/ipafilesfor">قناتي على تيليغرام</a>
+    <!-- ===== Signer card ===== -->
+    <div class="signer" id="signer">
+      <div class="form-group">
+        <span class="form-label">ملف التطبيق <span class="required">*</span><small>التطبيق اللي تريد توقّعه</small></span>
+        <div class="upload-zone">
+          <div class="upload-icon">📦</div>
+          <div class="upload-text">ملف التطبيق <span>.ipa</span></div>
+          <div class="upload-filename">app.ipa</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <span class="form-label">الشهادة <span class="required">*</span><small>شهادتك الخاصة وكلمة سرها إن وجدت</small></span>
+          <div class="upload-zone">
+            <div class="upload-icon">🔑</div>
+            <div class="upload-text">ملف الشهادة <span>.p12</span></div>
+            <div class="upload-filename">certificate.p12</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <span class="form-label">ملف التعريف <span class="required">*</span><small>الصادر مع نفس الشهادة</small></span>
+          <div class="upload-zone">
+            <div class="upload-icon">📄</div>
+            <div class="upload-text">ملف التعريف <span>.mobileprovision</span></div>
+            <div class="upload-filename">profile.mobileprovision</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="option-toggle">
+          <span class="dot"></span>
+          <div>
+            <div class="option-toggle-title">التوقيع يتم على جهازك</div>
+            <div class="option-toggle-copy">Lube يوقّع داخل الآيفون نفسه — ملفات شهادتك ما تُرفع لأي سيرفر ولا تغادر جهازك.</div>
+          </div>
+        </div>
+      </div>
+      <a class="sign-btn" href="https://t.me/ipafilesfor">تحميل Lube والبدء بالتوقيع</a>
+      <p class="privacy"><b>الخصوصية:</b> شهادتك وملفاتك تبقى على جهازك — التوقيع كله يتم محلياً داخل التطبيق.</p>
+    </div>
+
+    <!-- ===== What it does ===== -->
+    <section>
+      <h2>شنو يسوي الموقّع؟</h2>
+      <p>حمّل التطبيق (<code>.ipa</code>) وشهادتك (<code>.p12</code>) وملف التعريف الخاص بيها، و<b>Lube</b> يعيد توقيع التطبيق بشهادتك. أي جهاز مسجل بملف التعريف يقدر يثبّت النسخة الموقعة ويشغّلها. الموقّع يشتغل على الآيفون والآيباد مباشرة، بدون كمبيوتر.</p>
+    </section>
+
+    <!-- ===== What you need ===== -->
+    <section>
+      <h2>شنو تحتاج</h2>
+      <ul>
+        <li>ملف التطبيق بصيغة <code>.ipa</code></li>
+        <li>شهادتك بصيغة <code>.p12</code>، وكلمة سرها إذا كانت محمية</li>
+        <li>ملف التعريف <code>.mobileprovision</code> الصادر مع نفس الشهادة</li>
+      </ul>
+    </section>
+
+    <!-- ===== How to sign ===== -->
+    <section id="how">
+      <h2>شلون توقّع تطبيق</h2>
+      <ol class="steps">
+        <li>افتح <b>Lube</b> واستورد شهادتك: ملف الـ <code>.p12</code> وملف الـ <code>.mobileprovision</code>.</li>
+        <li>استورد ملف الـ <code>.ipa</code> اللي تريد توقّعه.</li>
+        <li>اضغط <b>توقيع</b> وانتظر اكتمال العملية.</li>
+        <li>ثبّت النسخة الموقعة على جهازك مباشرة من داخل التطبيق.</li>
+      </ol>
+    </section>
+
+    <!-- ===== Troubleshooting ===== -->
+    <section>
+      <h2>إذا فشل التوقيع أو التثبيت</h2>
+      <ul>
+        <li>تأكد من كلمة سر الشهادة، ومن أن الـ <code>.mobileprovision</code> صادر مع نفس شهادة الـ <code>.p12</code>.</li>
+        <li>إذا الشهادة منتهية أو ملغية، التوقيع ما يكتمل — تحتاج شهادة سارية.</li>
+        <li>إذا التطبيق تثبّت بس ما يفتح، فعّل <b>وضع المطوّر</b>: الإعدادات ← الخصوصية والأمان ← وضع المطوّر.</li>
+      </ul>
+    </section>
+
+    <!-- ===== Proxy ===== -->
+    <div class="proxy-strip" id="proxy">
+      <div>
+        <h3>⚡ بروكسي MTProto مجاني</h3>
+        <p>بروكسي على سيرفري الخاص — سريع وبدون إعلانات، ومجاني للجميع.</p>
+      </div>
+      <a class="pbtn" href="https://t.me/proxy?server=172.99.188.64&port=3576&secret=dda58f17fcf1ece7498b6479dc9f8a78ea">تفعيل البروكسي</a>
+    </div>
+
+  </main>
+</div>
+
+<footer>
+  <div class="footer-in">
+    <div class="footer-brand">
+      <a class="nav-logo" href="#">
+        <img src="https://github.com/O87l.png" alt="AbdDev">
+        <span class="nav-logo-text">Abd<span>Dev</span></span>
+      </a>
+      <p>عبدالباسط خضير — مطور iOS وصانع محتوى من العراق. أبني أدوات وتطبيقات للناس، وأنشرها عبر قناتي.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">الخدمات</div>
+      <ul class="footer-links">
+        <li><a href="#signer">توقيع التطبيقات</a></li>
+        <li><a href="#proxy">بروكسي MTProto</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">تواصل</div>
+      <ul class="footer-links">
+        <li><a href="https://t.me/ipafilesfor">تيليغرام</a></li>
+        <li><a href="https://www.tiktok.com/@087.n">تيك توك</a></li>
+        <li><a href="https://www.instagram.com/087.e">انستغرام</a></li>
+        <li><a href="https://x.com/Anpkqt">X</a></li>
+        <li><a href="https://github.com/O87l">GitHub</a></li>
+      </ul>
     </div>
   </div>
+  <div class="footer-copyright">© 2026 عبدالباسط خضير — AbdDev. جميع الحقوق محفوظة.</div>
+</footer>
 
-  <section id="signing">
-    <div class="kicker">خدمة</div>
-    <h2>توقيع تطبيقات IPA — بتطبيق Lube</h2>
-    <p>تطبيق <b>Lube</b> يوقّع أي تطبيق <code>.ipa</code> بشهادتك الخاصة ويثبّته على جهازك — مباشرة من الآيفون وبدون كمبيوتر. التوقيع يتم <b>على جهازك نفسه</b>، وملفات شهادتك ما تغادر الآيفون أبداً.</p>
-    <h2 style="font-size:17px;margin-top:20px">شنو تحتاج</h2>
-    <ul>
-      <li>ملف التطبيق بصيغة <code>.ipa</code></li>
-      <li>شهادتك بصيغة <code>.p12</code> وكلمة سرها إن وجدت</li>
-      <li>ملف التعريف <code>.mobileprovision</code> الصادر مع نفس الشهادة</li>
-    </ul>
-    <h2 style="font-size:17px;margin-top:20px">شلون توقّع</h2>
-    <ol class="steps">
-      <li><b>استورد الشهادة</b>أضف ملف الـ <code>.p12</code> وملف الـ <code>.mobileprovision</code> إلى Lube.</li>
-      <li><b>استورد التطبيق</b>اختر ملف الـ <code>.ipa</code> اللي تريد توقّعه.</li>
-      <li><b>وقّع وثبّت</b>اضغط زر التوقيع، وبعده ثبّت النسخة الموقعة على جهازك من داخل التطبيق.</li>
-    </ol>
-    <div class="dl">
-      <a class="btn primary" href="https://t.me/ipafilesfor">تحميل Lube من قناتي</a>
-    </div>
-  </section>
-
-  <section class="proxy-sec" id="proxy">
-    <div class="kicker">خدمة مجانية</div>
-    <h2>بروكسي MTProto خاص</h2>
-    <p>بروكسي على سيرفري الخاص في أمستردام — سريع ومستقر وبدون إعلانات، ومجاني للجميع: أي شخص يقدر يفعّله وينشره لمستخدميه.</p>
-    <div class="dl">
-      <a class="btn green" href="https://t.me/proxy?server=172.99.188.64&port=3576&secret=dda58f17fcf1ece7498b6479dc9f8a78ea">⚡ تفعيل البروكسي</a>
-    </div>
-  </section>
-
-  <footer id="contact">
-    <div class="socials">
-      <a href="https://t.me/ipafilesfor">تيليغرام</a>
-      <a href="https://www.tiktok.com/@087.n">تيك توك</a>
-      <a href="https://www.instagram.com/087.e">انستغرام</a>
-      <a href="https://x.com/Anpkqt">X</a>
-      <a href="https://github.com/O87l">GitHub</a>
-    </div>
-    <p><b>عبدالباسط خضير — AbdDev</b> © 2026</p>
-  </footer>
-
-</div>
 </body>
 </html>
