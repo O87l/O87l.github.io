@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>عبود — كل أدواتك في مكان واحد</title>
-<meta name="description" content="عبود — كل أدواتك في مكان واحد: تطبيقات iOS، توقيع IPA، وبروكسي تيليجرام.">
+<title>عبدالباسط خضير — كل أدواتك في مكان واحد</title>
+<meta name="description" content="عبدالباسط خضير — كل أدواتك في مكان واحد: تطبيقات iOS، توقيع IPA، وبروكسي تيليجرام.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* ================= عالم عبود — Monochrome Liquid Glass · صفحات منفصلة ================= */
+/* ================= عالم عبدالباسط خضير — Monochrome Liquid Glass · صفحات منفصلة ================= */
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
   --glass-bg:linear-gradient(145deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04));
@@ -222,17 +222,29 @@ svg.ic.dark{stroke:#000}
 
 /* ================= PROXY ================= */
 .proxy-stage{text-align:center}
+.proxy-ring{position:relative;width:250px;height:250px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.proxy-ring::before,.proxy-ring::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.22);animation:ringPulse 3.2s ease-out infinite}
+.proxy-ring::before{width:210px;height:210px}
+.proxy-ring::after{width:250px;height:250px;animation-delay:1.6s}
+@keyframes ringPulse{0%{transform:scale(.82);opacity:0}35%{opacity:.8}100%{transform:scale(1.08);opacity:0}}
 .proxy-btn{
-  width:190px;height:190px;border-radius:50%;margin:6px auto 0;
+  width:172px;height:172px;border-radius:50%;position:relative;z-index:1;
   display:flex;align-items:center;justify-content:center;cursor:pointer;
   background:var(--glass-bg);border:var(--glass-brd);
   box-shadow:var(--glass-shd), 0 0 90px rgba(255,255,255,.20), 0 0 34px rgba(255,255,255,.12);
   -webkit-backdrop-filter:blur(28px) saturate(1.4); backdrop-filter:blur(28px) saturate(1.4);
-  transition:transform .25s ease, box-shadow .25s ease;
+  transition:transform .25s cubic-bezier(.34,1.6,.5,1), box-shadow .25s ease;
 }
-.proxy-btn:hover{transform:scale(1.04);box-shadow:var(--glass-shd), 0 0 120px rgba(255,255,255,.3), 0 0 44px rgba(255,255,255,.18)}
-.proxy-btn:active{transform:scale(.97)}
-.proxy-btn svg{width:82px;height:82px}
+.proxy-btn:hover{transform:scale(1.05);box-shadow:var(--glass-shd), 0 0 120px rgba(255,255,255,.3), 0 0 44px rgba(255,255,255,.18)}
+.proxy-btn:active{transform:scale(.95)}
+.proxy-btn svg{width:76px;height:76px}
+.manual{max-width:680px;margin:34px auto 0;border-radius:24px;padding:22px;text-align:start}
+.manual h3{font-size:16.5px;font-weight:800;margin-bottom:14px;text-align:center}
+.m-row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:12px 16px;margin-top:9px}
+.m-row .m-k{font-size:13px;font-weight:800;color:var(--w55);min-width:58px}
+.m-row .m-v{flex:1;font-size:14.5px;font-weight:700;direction:ltr;text-align:end;word-break:break-all}
+.m-copy{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:99px;padding:7px 16px;font-weight:800;font-size:12.5px;min-height:40px;flex:none;transition:background .2s ease}
+.m-copy:hover{background:rgba(255,255,255,.22)}
 .proxy-tap{margin-top:20px;font-size:19px;font-weight:800}
 .proxy-sub{color:var(--w55);font-size:14.5px;margin-top:4px}
 .stat-tiles{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:38px}
@@ -260,6 +272,26 @@ footer{padding:56px 0 34px;text-align:center;color:var(--w55);font-size:14px;pos
   opacity:0;pointer-events:none;transition:all .25s ease;box-shadow:0 18px 44px rgba(0,0,0,.5);
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ================= Smoothness ================= */
+*{-webkit-tap-highlight-color:transparent}
+@keyframes riseIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+.page.on .app-card,.page.on .w-card,.page.on .stat,.page.on .proxy-row,.page.on .tile,.page.on .manual,.page.on .sign-panel,.page.on .drop{
+  animation:riseIn .65s cubic-bezier(.22,1,.36,1) backwards;
+}
+.page.on .apps-grid .app-card:nth-child(2){animation-delay:.09s}
+.page.on .tiles .tile:nth-child(2){animation-delay:.07s}
+.page.on .tiles .tile:nth-child(3){animation-delay:.14s}
+.page.on .tiles .tile:nth-child(4){animation-delay:.21s}
+.page.on .stat-tiles .stat:nth-child(2){animation-delay:.08s}
+.page.on .stat-tiles .stat:nth-child(3){animation-delay:.16s}
+.page.on .wallet .w-card:nth-child(2){animation-delay:.07s}
+.page.on .wallet .w-card:nth-child(3){animation-delay:.14s}
+.page.on .wallet .w-card:nth-child(4){animation-delay:.21s}
+img{user-select:none}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
 </style>
 </head>
 <body>
@@ -404,9 +436,11 @@ footer{padding:56px 0 34px;text-align:center;color:var(--w55);font-size:14px;pos
   <div class="wrap">
     <div class="sec-head"><h2>بروكسي تيليجرام</h2><p>بروكسي MTProto خاص — اتصال سريع ومستقر بدون إعلانات.</p></div>
     <div class="proxy-stage">
-      <button class="proxy-btn" id="proxyMain" aria-label="اتصال">
-        <svg class="ic" viewBox="0 0 24 24" style="stroke-width:1.3"><path d="M21 4 3.8 10.6l6.4 2.3 2 6.1 3-4.4 4.9 3.9Z"/></svg>
-      </button>
+      <div class="proxy-ring">
+        <button class="proxy-btn" id="proxyMain" aria-label="اتصال">
+          <svg class="ic" viewBox="0 0 24 24" style="stroke-width:1.3"><path d="M21 4 3.8 10.6l6.4 2.3 2 6.1 3-4.4 4.9 3.9Z"/></svg>
+        </button>
+      </div>
       <div class="proxy-tap">اضغط للاتصال بتليجرام</div>
       <div class="proxy-sub">يفتح تيليجرام ويفعّل أفضل بروكسي متاح</div>
       <div class="stat-tiles">
@@ -415,11 +449,17 @@ footer{padding:56px 0 34px;text-align:center;color:var(--w55);font-size:14px;pos
         <div class="stat glass"><div class="s-num" id="statCount">—</div><div class="s-lb">عدد السيرفرات</div></div>
       </div>
       <div class="proxy-list" id="proxyList"></div>
+      <div class="manual glass">
+        <h3>الإعداد اليدوي</h3>
+        <div class="m-row"><span class="m-k">السيرفر</span><span class="m-v">172.99.188.64</span><button class="m-copy" data-copy="172.99.188.64">نسخ</button></div>
+        <div class="m-row"><span class="m-k">المنفذ</span><span class="m-v">3576</span><button class="m-copy" data-copy="3576">نسخ</button></div>
+        <div class="m-row"><span class="m-k">المفتاح</span><span class="m-v">dda58f17fcf1ece7498b6479dc9f8a78ea</span><button class="m-copy" data-copy="dda58f17fcf1ece7498b6479dc9f8a78ea">نسخ</button></div>
+      </div>
     </div>
   </div>
 </div>
 
-<footer>© 2026 عبود — جميع الحقوق محفوظة</footer>
+<footer>© 2026 عبدالباسط خضير — جميع الحقوق محفوظة</footer>
 
 <div class="toast" id="toast">تم النسخ</div>
 
@@ -484,8 +524,7 @@ $('#appsGrid').innerHTML = APPS.map(function(a){
     + '<div class="a-top"><span class="app-icon"><img src="'+a.img+'" alt="'+a.name+'"></span>'
     + '<div><h3>'+a.name+'</h3><div class="a-ver">الإصدار '+a.version+'</div></div></div>'
     + '<p>'+a.desc+'</p>'
-    + '<div class="a-foot"><a class="btn-w" href="'+a.link+'" target="_blank" rel="noopener">تحميل</a>'
-    + '<span class="a-size">'+a.size+'</span></div></div>';
+    + '<div class="a-foot"><a class="btn-w" href="'+a.link+'" target="_blank" rel="noopener">تحميل</a></div></div>';
 }).join('');
 $('#changelogInner').innerHTML = APPS.map(function(a){
   return '<div class="cl-item"><b>'+a.name+'</b><span>الإصدار '+a.version+'</span><p>'+a.changelog+'</p></div>';
@@ -583,6 +622,19 @@ $('#statPing').textContent = best && best.ping ? best.ping + ' ms' : '—';
 $('#statStatus').textContent = best && best.online ? 'متصل' : '—';
 $('#statCount').textContent = PROXIES.length;
 $('#proxyMain').addEventListener('click', function(){ if(best) location.href = tgLink(best); });
+document.querySelectorAll('.m-copy').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var v = btn.getAttribute('data-copy');
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(v).then(function(){ toast('تم النسخ'); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = v; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); toast('تم النسخ'); }catch(e){}
+      document.body.removeChild(ta);
+    }
+  });
+});
 function connectProxy(i){ location.href = tgLink(PROXIES[i]); }
 function copyProxy(i){
   var link = webLink(PROXIES[i]);
