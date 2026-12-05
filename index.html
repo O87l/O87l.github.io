@@ -502,7 +502,6 @@ html[data-theme="light"] .dotst{background:#0b0b0c;box-shadow:0 0 0 4px rgba(0,0
       <button class="btn-w" id="signBtn" style="width:100%;padding:17px" data-tr>وقّع الآن</button>
       <div class="progress" id="signProgress"><i></i></div>
       <div class="sign-status" id="signStatus"></div>
-      <a class="btn-w signed-dl" id="signedDl" href="#" download></a>
       <button class="btn-w signed-dl" id="installBtn" type="button" style="display:none"></button>
     </div>
   </div>
@@ -794,14 +793,6 @@ $('#signBtn').addEventListener('click', function(){
     fill.style.width = '100%';
     $('#step4').classList.add('done');
     window.__signedBytes = data;
-    var blob = new Blob([data], { type: 'application/octet-stream' });
-    if(signedUrl) URL.revokeObjectURL(signedUrl);
-    signedUrl = URL.createObjectURL(blob);
-    var dl = $('#signedDl');
-    dl.href = signedUrl;
-    dl.setAttribute('download', ipaFile.files[0].name.replace(/\.ipa$/i, '') + '-signed.ipa');
-    dl.textContent = t('تحميل التطبيق الموقّع');
-    dl.style.display = 'block';
     var ib = $('#installBtn');
     ib.textContent = t('تثبيت التطبيق');
     ib.style.display = 'block';
@@ -815,23 +806,10 @@ $('#signBtn').addEventListener('click', function(){
 });
 
 
-/* ---------- OTA install (temporary 24h hosting) ---------- */
+/* ---------- OTA install via his own server ---------- */
 function plistVal(xml, key){
   var m = xml.match(new RegExp('<key>' + key + '</key>\\s*<string>([^<]*)</string>'));
   return m ? m[1] : '';
-}
-function uploadTemp(blob, filename){
-  var fd = new FormData();
-  fd.append('reqtype', 'fileupload');
-  fd.append('time', '24h');
-  fd.append('fileToUpload', blob, filename);
-  return fetch('https://litterbox.catbox.moe/resources/internals/api.php', { method: 'POST', body: fd })
-    .then(function(r){ return r.text(); })
-    .then(function(txt){
-      var url = txt.trim();
-      if(url.indexOf('https://') !== 0) throw new Error(url.slice(0, 80));
-      return url;
-    });
 }
 $('#installBtn').addEventListener('click', function(){
   var st = $('#signStatus');
@@ -841,7 +819,13 @@ $('#installBtn').addEventListener('click', function(){
   btn.disabled = true; btn.style.opacity = '.55';
   st.textContent = t('جارٍ تجهيز التثبيت…');
   var meta = { bundleId: '', version: '1.0', title: 'App' };
-  JSZip.loadAsync(data).then(function(zip){
+  var base = '';
+  fetch('install-base.json', { cache: 'no-store' }).then(function(r){ return r.json(); })
+  .then(function(cfg){
+    base = (cfg.base || '').replace(/\/$/, '');
+    if(!base) throw new Error('no server');
+    return JSZip.loadAsync(data);
+  }).then(function(zip){
     var appPath = null;
     zip.forEach(function(rel){ if(/^Payload\/[^/]+\.app\/Info\.plist$/.test(rel)) appPath = rel; });
     if(!appPath) throw new Error('Info.plist');
@@ -852,23 +836,16 @@ $('#installBtn').addEventListener('click', function(){
     });
   }).then(function(){
     st.textContent = t('جارٍ رفع التطبيق…');
-    var ipaBlob = new Blob([data], { type: 'application/octet-stream' });
-    return uploadTemp(ipaBlob, 'app.ipa');
-  }).then(function(ipaUrl){
-    var esc = function(s){ return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var manifest = '<?xml version="1.0" encoding="UTF-8"?>\n'
-      + '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
-      + '<plist version="1.0"><dict><key>items</key><array><dict>'
-      + '<key>assets</key><array><dict><key>kind</key><string>software-package</string>'
-      + '<key>url</key><string>' + esc(ipaUrl) + '</string></dict></array>'
-      + '<key>metadata</key><dict>'
-      + '<key>bundle-identifier</key><string>' + esc(meta.bundleId) + '</string>'
-      + '<key>bundle-version</key><string>' + esc(meta.version) + '</string>'
-      + '<key>kind</key><string>software</string>'
-      + '<key>title</key><string>' + esc(meta.title) + '</string>'
-      + '</dict></dict></array></dict></plist>';
-    return uploadTemp(new Blob([manifest], { type: 'text/xml' }), 'manifest.plist');
-  }).then(function(manifestUrl){
+    var fd = new FormData();
+    fd.append('bundleId', meta.bundleId);
+    fd.append('version', meta.version);
+    fd.append('title', meta.title);
+    fd.append('file', new Blob([data], { type: 'application/octet-stream' }), 'app.ipa');
+    return fetch(base + '/up', { method: 'POST', body: fd });
+  }).then(function(r){ return r.json(); })
+  .then(function(res){
+    if(!res || !res.ok || !res.id) throw new Error((res && res.error) || 'upload');
+    var manifestUrl = base + '/m/' + res.id + '.plist';
     st.textContent = t('رابط التثبيت مؤقت — صالح ٢٤ ساعة');
     btn.disabled = false; btn.style.opacity = '';
     location.href = 'itms-services://?action=download-manifest&url=' + encodeURIComponent(manifestUrl);
