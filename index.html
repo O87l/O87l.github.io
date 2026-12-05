@@ -1,177 +1,210 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="auto">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>موقّع IPA: وقّع تطبيقاتك | AbdDev</title>
-<meta name="description" content="وقّع ملفات IPA بشهادتك الخاصة من الآيفون مباشرة مع تطبيق Lube من AbdDev — بدون كمبيوتر.">
+<title>AbdDev — IPA Signer | توقيع التطبيقات</title>
+<meta name="description" content="Sign IPA files with your own certificate on iPhone using Lube by AbdDev. وقّع تطبيقات IPA بشهادتك الخاصة من الآيفون مع تطبيق Lube.">
 <link rel="icon" href="https://github.com/O87l.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* ===== Lube «Colorless Glass» backdrop: grouped bg + ambient blooms + 40px technical grid ===== */
   :root{
-    --bg-base:#080809; --bg-surface:#0f0f11; --bg-elevated:#161618; --bg-overlay:#1c1c1f;
-    --border-subtle:rgba(255,255,255,.06); --border-default:rgba(255,255,255,.1); --border-strong:rgba(255,255,255,.18);
-    --orange-core:#e8601a; --orange-deep:#c94b0a; --orange-vivid:#ff7a3d; --orange-bright:#ff9d6e;
-    --orange-glow:rgba(232,96,26,.18); --orange-glow-strong:rgba(232,96,26,.35);
-    --success:#22c55e;
-    --text-primary:#f0ede8; --text-secondary:#8a8a8f; --text-tertiary:#808085; --text-accent:#ff7a3d;
-    --radius-sm:6px; --radius-md:10px; --radius-lg:16px; --radius-xl:24px;
-    --font-display:'Bricolage Grotesque','Segoe UI',Tahoma,sans-serif;
-    --font-body:'Figtree','Segoe UI',Tahoma,Arial,sans-serif;
-    --transition:.2s cubic-bezier(.4,0,.2,1);
+    --bg:#f2f2f7; --surface:rgba(255,255,255,.55); --surface-solid:#ffffff;
+    --ink:#111114; --ink2:rgba(17,17,20,.62); --ink3:rgba(17,17,20,.45);
+    --rule:rgba(17,17,20,.09); --rule2:rgba(17,17,20,.16);
+    --grid:rgba(17,17,20,.05);
+    --bloom1:rgba(255,255,255,.85); --bloom2:rgba(190,198,212,.5);
+    --accent:#0d9488; --accent-deep:#0f766e; --good:#16a34a;
+    --zone:rgba(255,255,255,.4);
+    --shadow:0 24px 60px rgba(20,24,40,.10);
+  }
+  html[data-theme="dark"]{
+    --bg:#000000; --surface:rgba(255,255,255,.07); --surface-solid:#161618;
+    --ink:#f2f2f4; --ink2:rgba(242,242,244,.62); --ink3:rgba(242,242,244,.42);
+    --rule:rgba(255,255,255,.10); --rule2:rgba(255,255,255,.18);
+    --grid:rgba(255,255,255,.07);
+    --bloom1:rgba(255,255,255,.12); --bloom2:rgba(255,255,255,.09);
+    --accent:#2dd4bf; --accent-deep:#14b8a6; --good:#22c55e;
+    --zone:rgba(255,255,255,.04);
+    --shadow:0 24px 60px rgba(0,0,0,.55);
+  }
+  @media (prefers-color-scheme: dark){
+    html[data-theme="auto"]{
+      --bg:#000000; --surface:rgba(255,255,255,.07); --surface-solid:#161618;
+      --ink:#f2f2f4; --ink2:rgba(242,242,244,.62); --ink3:rgba(242,242,244,.42);
+      --rule:rgba(255,255,255,.10); --rule2:rgba(255,255,255,.18);
+      --grid:rgba(255,255,255,.07);
+      --bloom1:rgba(255,255,255,.12); --bloom2:rgba(255,255,255,.09);
+      --accent:#2dd4bf; --accent-deep:#14b8a6; --good:#22c55e;
+      --zone:rgba(255,255,255,.04);
+      --shadow:0 24px 60px rgba(0,0,0,.55);
+    }
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  body{background:var(--bg-base);color:var(--text-primary);font-family:var(--font-body);font-size:15px;line-height:1.65;overflow-x:hidden;min-height:100vh}
+  body{
+    font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:15.5px; line-height:1.75; min-height:100vh;
+    transition:background .3s ease, color .3s ease;
+  }
+  /* backdrop layers */
+  .backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg);transition:background .3s ease}
+  .backdrop::before,.backdrop::after{content:"";position:absolute;border-radius:50%;filter:blur(105px)}
+  .backdrop::before{width:460px;height:460px;background:var(--bloom1);top:-260px;inset-inline-start:-150px}
+  .backdrop::after{width:400px;height:400px;background:var(--bloom2);bottom:-240px;inset-inline-end:-140px;filter:blur(115px)}
+  .grid-overlay{
+    position:absolute;inset:0;
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:40px 40px;
+  }
   a{color:inherit}
-  .container{max-width:880px;margin:0 auto;padding:0 20px}
+  .container{max-width:860px;margin:0 auto;padding:0 20px}
+  .glass{
+    background:var(--surface);border:1px solid var(--rule);border-radius:24px;
+    backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);
+    box-shadow:var(--shadow);
+  }
 
   /* ===== Nav ===== */
-  nav{border-bottom:1px solid var(--border-subtle);background:rgba(8,8,9,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);position:sticky;top:0;z-index:50}
-  .nav-in{display:flex;align-items:center;justify-content:space-between;height:60px;max-width:1120px;margin:0 auto;padding:0 22px}
-  .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
-  .nav-logo img{width:32px;height:32px;border-radius:9px;border:1px solid var(--border-default)}
-  .nav-logo-text{font-family:var(--font-display);font-weight:800;font-size:18px;letter-spacing:.2px}
-  .nav-logo-text span{color:var(--text-accent)}
-  .nav-links{display:flex;gap:26px;align-items:center}
-  .nav-links a{text-decoration:none;color:var(--text-secondary);font-size:14px;font-weight:600;transition:color var(--transition)}
-  .nav-links a:hover{color:var(--text-primary)}
-  .nav-cta{background:var(--orange-core);color:#fff !important;padding:8px 18px;border-radius:var(--radius-md);font-weight:700}
-  .nav-cta:hover{background:var(--orange-deep)}
-  @media(max-width:600px){.nav-links a:not(.nav-cta){display:none}}
+  nav{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:1px solid var(--rule);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:60px;max-width:1100px;margin:0 auto;padding:0 20px}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .logo img{width:32px;height:32px;border-radius:9px;border:1px solid var(--rule)}
+  .logo b{font-size:18px}
+  .logo b span{color:var(--accent-deep)}
+  .nav-links{display:flex;gap:22px;align-items:center}
+  .nav-links a{text-decoration:none;color:var(--ink2);font-size:14px;font-weight:600}
+  .nav-links a:hover{color:var(--ink)}
+  @media(max-width:620px){.nav-links a{display:none}}
+  .toggles{display:flex;gap:8px;align-items:center}
+  .tgl{
+    border:1px solid var(--rule2);background:var(--zone);color:var(--ink);cursor:pointer;
+    font-family:inherit;font-size:13.5px;font-weight:700;border-radius:999px;padding:6px 14px;
+    transition:border-color .2s ease;
+  }
+  .tgl:hover{border-color:var(--accent)}
 
-  /* ===== Page header ===== */
-  header.page{text-align:center;padding:64px 20px 0;margin-bottom:40px}
-  header.page .back{color:var(--text-secondary);text-decoration:none;font-size:13.5px;font-weight:600}
-  header.page .back:hover{color:var(--text-accent)}
-  header.page h1{font-family:var(--font-display);font-size:40px;font-weight:800;line-height:1.25;margin-top:16px}
-  header.page h1 em{font-style:normal;color:var(--text-accent)}
-  header.page p{color:var(--text-secondary);font-size:16.5px;max-width:600px;margin:14px auto 0;line-height:1.8}
+  /* ===== Header ===== */
+  header.page{text-align:center;padding:60px 20px 0;margin-bottom:38px}
+  header.page h1{font-size:38px;font-weight:900;line-height:1.3}
+  header.page h1 em{font-style:normal;color:var(--accent-deep)}
+  header.page p{color:var(--ink2);font-size:16.5px;max-width:590px;margin:13px auto 0;line-height:1.85}
 
   /* ===== Signer card ===== */
-  .signer{
-    background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-xl);
-    padding:30px;box-shadow:0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.4), 0 0 90px var(--orange-glow);
-  }
-  .form-label{display:block;font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:9px}
-  .form-label .required{color:var(--orange-vivid)}
-  .form-label small{display:block;color:var(--text-tertiary);font-weight:500;font-size:12.5px;margin-top:2px}
+  .signer{padding:30px}
+  .form-label{display:block;font-size:13.5px;font-weight:700;margin-bottom:9px}
+  .form-label .req{color:#e11d48}
+  .form-label small{display:block;color:var(--ink3);font-weight:500;font-size:12.5px;margin-top:1px}
   .form-group{margin-bottom:20px}
-  .upload-zone{
-    border:1.5px dashed var(--border-strong);border-radius:var(--radius-lg);background:var(--bg-elevated);
-    padding:22px;text-align:center;transition:border-color var(--transition), background var(--transition);
-  }
-  .upload-zone:hover{border-color:var(--orange-core);background:var(--bg-overlay)}
-  .upload-icon{font-size:26px;margin-bottom:6px}
-  .upload-text{font-weight:700;font-size:15px}
-  .upload-text span{color:var(--text-accent)}
-  .upload-filename{color:var(--text-tertiary);font-size:12.5px;margin-top:3px;direction:ltr}
   .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:640px){.form-row{grid-template-columns:1fr}}
-  .option-toggle{
-    display:flex;align-items:flex-start;gap:12px;background:var(--bg-elevated);border:1px solid var(--border-subtle);
-    border-radius:var(--radius-lg);padding:16px 18px;
+  .upload-zone{
+    border:1.5px dashed var(--rule2);border-radius:16px;background:var(--zone);
+    padding:22px;text-align:center;transition:border-color .2s ease;
   }
-  .option-toggle .dot{flex:none;width:20px;height:20px;border-radius:50%;background:var(--orange-core);box-shadow:0 0 14px var(--orange-glow-strong);margin-top:3px;position:relative}
+  .upload-zone:hover{border-color:var(--accent)}
+  .upload-icon{font-size:26px;margin-bottom:5px}
+  .upload-text{font-weight:700;font-size:15px}
+  .upload-text span{color:var(--accent-deep)}
+  .upload-filename{color:var(--ink3);font-size:12.5px;margin-top:3px;direction:ltr}
+  .option-toggle{display:flex;gap:12px;align-items:flex-start;background:var(--zone);border:1px solid var(--rule);border-radius:16px;padding:16px 18px}
+  .option-toggle .dot{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent);margin-top:4px;position:relative}
   .option-toggle .dot::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff}
   .option-toggle-title{font-weight:700;font-size:14.5px}
-  .option-toggle-copy{color:var(--text-secondary);font-size:13.5px;line-height:1.7}
+  .option-toggle-copy{color:var(--ink2);font-size:13.5px;line-height:1.7}
   .sign-btn{
-    display:block;width:100%;text-align:center;text-decoration:none;border:none;cursor:pointer;
-    background:linear-gradient(180deg,var(--orange-vivid),var(--orange-core));color:#fff;
-    font-family:var(--font-body);font-weight:800;font-size:17px;padding:16px;border-radius:var(--radius-lg);
-    box-shadow:0 14px 34px var(--orange-glow-strong);transition:transform var(--transition), filter var(--transition);margin-top:6px;
+    display:block;text-align:center;text-decoration:none;font-weight:800;font-size:17px;color:#fff;
+    background:linear-gradient(180deg,var(--accent),var(--accent-deep));
+    padding:16px;border-radius:16px;margin-top:4px;box-shadow:0 14px 32px rgba(13,148,136,.28);
+    transition:transform .2s ease, filter .2s ease;
   }
-  .sign-btn:hover{filter:brightness(1.07)}
+  .sign-btn:hover{filter:brightness(1.06)}
   .sign-btn:active{transform:scale(.985)}
-  .privacy{color:var(--text-tertiary);font-size:13px;text-align:center;margin-top:16px;line-height:1.8}
-  .privacy b{color:var(--text-secondary)}
+  .privacy{color:var(--ink3);font-size:13px;text-align:center;margin-top:15px}
+  .privacy b{color:var(--ink2)}
 
-  /* ===== Content sections ===== */
-  main section{padding:34px 2px 6px}
-  main h2{font-family:var(--font-display);font-size:24px;font-weight:800;margin-bottom:12px}
-  main p{color:var(--text-secondary);font-size:15.5px;line-height:1.9}
-  main p b, main li b{color:var(--text-primary)}
-  main ul, main ol{color:var(--text-secondary);font-size:15.5px;line-height:1.9;margin:6px 20px 0 0}
+  /* ===== Sections ===== */
+  main section{padding:32px 2px 4px}
+  main h2{font-size:23px;font-weight:900;margin-bottom:10px}
+  main p{color:var(--ink2);line-height:1.9}
+  main p b, main li b{color:var(--ink)}
+  main ul, main ol{color:var(--ink2);line-height:1.9;margin:6px 20px 0 0}
+  html[dir="ltr"] main ul, html[dir="ltr"] main ol{margin:6px 0 0 20px}
   main li{margin-bottom:8px}
-  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;direction:ltr;unicode-bidi:embed;background:var(--bg-overlay);border:1px solid var(--border-default);border-radius:var(--radius-sm);padding:1px 7px;color:var(--orange-bright)}
-  .steps{counter-reset:step;list-style:none;margin-right:0}
-  .steps li{counter-increment:step;position:relative;padding-right:44px;margin-bottom:14px}
-  .steps li::before{content:counter(step);position:absolute;right:0;top:3px;width:28px;height:28px;border-radius:50%;background:var(--orange-core);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;box-shadow:0 0 16px var(--orange-glow)}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;direction:ltr;unicode-bidi:embed;background:var(--zone);border:1px solid var(--rule);border-radius:6px;padding:1px 7px;color:var(--accent-deep)}
+  .steps{counter-reset:step;list-style:none;margin-inline-start:0 !important}
+  .steps li{counter-increment:step;position:relative;padding-inline-start:44px;margin-bottom:14px}
+  .steps li::before{content:counter(step);position:absolute;inset-inline-start:0;top:3px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
 
-  .proxy-strip{
-    margin-top:34px;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-xl);
-    padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
-  }
-  .proxy-strip h3{font-family:var(--font-display);font-size:19px;font-weight:800;margin-bottom:4px}
-  .proxy-strip p{color:var(--text-secondary);font-size:14.5px;max-width:520px}
-  .proxy-strip .pbtn{
-    text-decoration:none;font-weight:800;font-size:15px;color:#fff;background:var(--success);
-    padding:12px 24px;border-radius:var(--radius-md);white-space:nowrap;box-shadow:0 10px 26px rgba(34,197,94,.25);
-  }
+  .proxy-strip{margin-top:34px;padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  .proxy-strip h3{font-size:19px;font-weight:900;margin-bottom:4px}
+  .proxy-strip p{color:var(--ink2);font-size:14.5px;max-width:520px}
+  .pbtn{text-decoration:none;font-weight:800;font-size:15px;color:#fff;background:var(--good);padding:12px 24px;border-radius:12px;white-space:nowrap;box-shadow:0 10px 26px rgba(22,163,74,.25)}
 
-  /* ===== Footer ===== */
-  footer{border-top:1px solid var(--border-subtle);margin-top:64px;background:var(--bg-surface)}
-  .footer-in{max-width:1120px;margin:0 auto;padding:38px 22px 30px;display:flex;justify-content:space-between;gap:26px;flex-wrap:wrap}
-  .footer-col-title{font-weight:800;font-size:14px;margin-bottom:12px;font-family:var(--font-display)}
+  footer{margin-top:60px;border-top:1px solid var(--rule)}
+  .footer-in{max-width:1100px;margin:0 auto;padding:34px 20px 26px;display:flex;justify-content:space-between;gap:26px;flex-wrap:wrap}
+  .footer-col-title{font-weight:800;font-size:14px;margin-bottom:11px}
   .footer-links{list-style:none}
   .footer-links li{margin-bottom:8px}
-  .footer-links a{color:var(--text-secondary);text-decoration:none;font-size:14px}
-  .footer-links a:hover{color:var(--text-accent)}
-  .footer-brand{max-width:300px;color:var(--text-secondary);font-size:14px;line-height:1.8}
-  .footer-brand .nav-logo{margin-bottom:10px}
-  .footer-copyright{border-top:1px solid var(--border-subtle);text-align:center;color:var(--text-tertiary);font-size:12.5px;padding:16px}
+  .footer-links a{color:var(--ink2);text-decoration:none;font-size:14px}
+  .footer-links a:hover{color:var(--accent-deep)}
+  .footer-brand{max-width:290px;color:var(--ink2);font-size:14px;line-height:1.85}
+  .footer-brand .logo{margin-bottom:10px}
+  .copyright{border-top:1px solid var(--rule);text-align:center;color:var(--ink3);font-size:12.5px;padding:15px}
 </style>
 </head>
 <body>
 
+<div class="backdrop"><div class="grid-overlay"></div></div>
+
 <nav>
   <div class="nav-in">
-    <a class="nav-logo" href="#">
+    <a class="logo" href="#">
       <img src="https://github.com/O87l.png" alt="AbdDev">
-      <span class="nav-logo-text">Abd<span>Dev</span></span>
+      <b>Abd<span>Dev</span></b>
     </a>
     <div class="nav-links">
-      <a href="#signer">الموقّع</a>
-      <a href="#how">طريقة التوقيع</a>
-      <a href="#proxy">البروكسي</a>
-      <a class="nav-cta" href="https://t.me/ipafilesfor">تيليغرام</a>
+      <a href="#signer" data-ar="الموقّع" data-en="Signer">الموقّع</a>
+      <a href="#how" data-ar="طريقة التوقيع" data-en="How to sign">طريقة التوقيع</a>
+      <a href="#proxy" data-ar="البروكسي" data-en="Proxy">البروكسي</a>
+    </div>
+    <div class="toggles">
+      <button class="tgl" id="langBtn" type="button">EN</button>
+      <button class="tgl" id="themeBtn" type="button">🌙</button>
     </div>
   </div>
 </nav>
 
 <header class="page">
-  <h1>موقّع IPA: وقّع <em>تطبيقاتك</em> بشهادتك</h1>
-  <p>اختر تطبيقاً ووقّعه بشهادتك الخاصة مع Lube، واحصل على نسخة جاهزة للتثبيت على جهازك — كل شي يتم على الآيفون نفسه.</p>
+  <h1 data-ar="موقّع IPA: وقّع <em>تطبيقاتك</em> بشهادتك" data-en="IPA Signer: sign <em>your apps</em> with your certificate">موقّع IPA: وقّع <em>تطبيقاتك</em> بشهادتك</h1>
+  <p data-ar="وقّع أي تطبيق بشهادتك الخاصة مع Lube واحصل على نسخة جاهزة للتثبيت — كل شي يتم على الآيفون نفسه، وبدون كمبيوتر." data-en="Sign any app with your own certificate using Lube and get an install-ready build — everything happens on the iPhone itself, no computer needed.">وقّع أي تطبيق بشهادتك الخاصة مع Lube واحصل على نسخة جاهزة للتثبيت — كل شي يتم على الآيفون نفسه، وبدون كمبيوتر.</p>
 </header>
 
 <div class="container">
   <main>
 
-    <!-- ===== Signer card ===== -->
-    <div class="signer" id="signer">
+    <div class="signer glass" id="signer">
       <div class="form-group">
-        <span class="form-label">ملف التطبيق <span class="required">*</span><small>التطبيق اللي تريد توقّعه</small></span>
+        <span class="form-label"><span data-ar="ملف التطبيق" data-en="App file">ملف التطبيق</span> <span class="req">*</span><small data-ar="التطبيق اللي تريد توقّعه" data-en="The app you want to sign">التطبيق اللي تريد توقّعه</small></span>
         <div class="upload-zone">
           <div class="upload-icon">📦</div>
-          <div class="upload-text">ملف التطبيق <span>.ipa</span></div>
+          <div class="upload-text"><span data-ar="ملف التطبيق" data-en="App file">ملف التطبيق</span> <span>.ipa</span></div>
           <div class="upload-filename">app.ipa</div>
         </div>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <span class="form-label">الشهادة <span class="required">*</span><small>شهادتك الخاصة وكلمة سرها إن وجدت</small></span>
+          <span class="form-label"><span data-ar="الشهادة" data-en="Certificate">الشهادة</span> <span class="req">*</span><small data-ar="شهادتك الخاصة وكلمة سرها إن وجدت" data-en="Your certificate and its password, if any">شهادتك الخاصة وكلمة سرها إن وجدت</small></span>
           <div class="upload-zone">
             <div class="upload-icon">🔑</div>
-            <div class="upload-text">ملف الشهادة <span>.p12</span></div>
+            <div class="upload-text"><span data-ar="ملف الشهادة" data-en="Certificate file">ملف الشهادة</span> <span>.p12</span></div>
             <div class="upload-filename">certificate.p12</div>
           </div>
         </div>
         <div class="form-group">
-          <span class="form-label">ملف التعريف <span class="required">*</span><small>الصادر مع نفس الشهادة</small></span>
+          <span class="form-label"><span data-ar="ملف التعريف" data-en="Provisioning profile">ملف التعريف</span> <span class="req">*</span><small data-ar="الصادر مع نفس الشهادة" data-en="Issued with the same certificate">الصادر مع نفس الشهادة</small></span>
           <div class="upload-zone">
             <div class="upload-icon">📄</div>
-            <div class="upload-text">ملف التعريف <span>.mobileprovision</span></div>
+            <div class="upload-text"><span data-ar="ملف التعريف" data-en="Profile file">ملف التعريف</span> <span>.mobileprovision</span></div>
             <div class="upload-filename">profile.mobileprovision</div>
           </div>
         </div>
@@ -180,59 +213,54 @@
         <div class="option-toggle">
           <span class="dot"></span>
           <div>
-            <div class="option-toggle-title">التوقيع يتم على جهازك</div>
-            <div class="option-toggle-copy">Lube يوقّع داخل الآيفون نفسه — ملفات شهادتك ما تُرفع لأي سيرفر ولا تغادر جهازك.</div>
+            <div class="option-toggle-title" data-ar="التوقيع يتم على جهازك" data-en="Signing happens on your device">التوقيع يتم على جهازك</div>
+            <div class="option-toggle-copy" data-ar="Lube يوقّع داخل الآيفون نفسه — ملفات شهادتك ما تُرفع لأي سيرفر ولا تغادر جهازك." data-en="Lube signs inside the iPhone itself — your certificate files are never uploaded to any server and never leave your device.">Lube يوقّع داخل الآيفون نفسه — ملفات شهادتك ما تُرفع لأي سيرفر ولا تغادر جهازك.</div>
           </div>
         </div>
       </div>
-      <a class="sign-btn" href="https://t.me/ipafilesfor">تحميل Lube والبدء بالتوقيع</a>
-      <p class="privacy"><b>الخصوصية:</b> شهادتك وملفاتك تبقى على جهازك — التوقيع كله يتم محلياً داخل التطبيق.</p>
+      <a class="sign-btn" href="https://t.me/ipafilesfor" data-ar="تحميل Lube والبدء بالتوقيع" data-en="Download Lube & start signing">تحميل Lube والبدء بالتوقيع</a>
+      <p class="privacy" data-ar="<b>الخصوصية:</b> شهادتك وملفاتك تبقى على جهازك — التوقيع كله يتم محلياً داخل التطبيق." data-en="<b>Privacy:</b> your certificate and files stay on your device — all signing is done locally inside the app."><b>الخصوصية:</b> شهادتك وملفاتك تبقى على جهازك — التوقيع كله يتم محلياً داخل التطبيق.</p>
     </div>
 
-    <!-- ===== What it does ===== -->
     <section>
-      <h2>شنو يسوي الموقّع؟</h2>
-      <p>حمّل التطبيق (<code>.ipa</code>) وشهادتك (<code>.p12</code>) وملف التعريف الخاص بيها، و<b>Lube</b> يعيد توقيع التطبيق بشهادتك. أي جهاز مسجل بملف التعريف يقدر يثبّت النسخة الموقعة ويشغّلها. الموقّع يشتغل على الآيفون والآيباد مباشرة، بدون كمبيوتر.</p>
+      <h2 data-ar="شنو يسوي الموقّع؟" data-en="What does the signer do?">شنو يسوي الموقّع؟</h2>
+      <p data-ar="حمّل التطبيق (<code>.ipa</code>) وشهادتك (<code>.p12</code>) وملف التعريف الخاص بيها، و<b>Lube</b> يعيد توقيع التطبيق بشهادتك. أي جهاز مسجل بملف التعريف يقدر يثبّت النسخة الموقعة ويشغّلها. الموقّع يشتغل على الآيفون والآيباد مباشرة، بدون كمبيوتر." data-en="Load the app (<code>.ipa</code>), your certificate (<code>.p12</code>) and its provisioning profile, and <b>Lube</b> re-signs the app with your certificate. Any device registered in the profile can install and run the signed build. The signer works right on iPhone and iPad, no computer needed.">حمّل التطبيق (<code>.ipa</code>) وشهادتك (<code>.p12</code>) وملف التعريف الخاص بيها، و<b>Lube</b> يعيد توقيع التطبيق بشهادتك. أي جهاز مسجل بملف التعريف يقدر يثبّت النسخة الموقعة ويشغّلها. الموقّع يشتغل على الآيفون والآيباد مباشرة، بدون كمبيوتر.</p>
     </section>
 
-    <!-- ===== What you need ===== -->
     <section>
-      <h2>شنو تحتاج</h2>
+      <h2 data-ar="شنو تحتاج" data-en="What you need">شنو تحتاج</h2>
       <ul>
-        <li>ملف التطبيق بصيغة <code>.ipa</code></li>
-        <li>شهادتك بصيغة <code>.p12</code>، وكلمة سرها إذا كانت محمية</li>
-        <li>ملف التعريف <code>.mobileprovision</code> الصادر مع نفس الشهادة</li>
+        <li data-ar="ملف التطبيق بصيغة <code>.ipa</code>" data-en="The app file in <code>.ipa</code> format">ملف التطبيق بصيغة <code>.ipa</code></li>
+        <li data-ar="شهادتك بصيغة <code>.p12</code>، وكلمة سرها إذا كانت محمية" data-en="Your certificate in <code>.p12</code> format, and its password if it has one">شهادتك بصيغة <code>.p12</code>، وكلمة سرها إذا كانت محمية</li>
+        <li data-ar="ملف التعريف <code>.mobileprovision</code> الصادر مع نفس الشهادة" data-en="The <code>.mobileprovision</code> profile issued with the same certificate">ملف التعريف <code>.mobileprovision</code> الصادر مع نفس الشهادة</li>
       </ul>
     </section>
 
-    <!-- ===== How to sign ===== -->
     <section id="how">
-      <h2>شلون توقّع تطبيق</h2>
+      <h2 data-ar="شلون توقّع تطبيق" data-en="How to sign an app">شلون توقّع تطبيق</h2>
       <ol class="steps">
-        <li>افتح <b>Lube</b> واستورد شهادتك: ملف الـ <code>.p12</code> وملف الـ <code>.mobileprovision</code>.</li>
-        <li>استورد ملف الـ <code>.ipa</code> اللي تريد توقّعه.</li>
-        <li>اضغط <b>توقيع</b> وانتظر اكتمال العملية.</li>
-        <li>ثبّت النسخة الموقعة على جهازك مباشرة من داخل التطبيق.</li>
+        <li data-ar="افتح <b>Lube</b> واستورد شهادتك: ملف الـ <code>.p12</code> وملف الـ <code>.mobileprovision</code>." data-en="Open <b>Lube</b> and import your certificate: the <code>.p12</code> file and the <code>.mobileprovision</code> file.">افتح <b>Lube</b> واستورد شهادتك: ملف الـ <code>.p12</code> وملف الـ <code>.mobileprovision</code>.</li>
+        <li data-ar="استورد ملف الـ <code>.ipa</code> اللي تريد توقّعه." data-en="Import the <code>.ipa</code> file you want to sign.">استورد ملف الـ <code>.ipa</code> اللي تريد توقّعه.</li>
+        <li data-ar="اضغط <b>توقيع</b> وانتظر اكتمال العملية." data-en="Tap <b>Sign</b> and wait for it to finish.">اضغط <b>توقيع</b> وانتظر اكتمال العملية.</li>
+        <li data-ar="ثبّت النسخة الموقعة على جهازك مباشرة من داخل التطبيق." data-en="Install the signed build on your device right from inside the app.">ثبّت النسخة الموقعة على جهازك مباشرة من داخل التطبيق.</li>
       </ol>
     </section>
 
-    <!-- ===== Troubleshooting ===== -->
     <section>
-      <h2>إذا فشل التوقيع أو التثبيت</h2>
+      <h2 data-ar="إذا فشل التوقيع أو التثبيت" data-en="If signing or installing fails">إذا فشل التوقيع أو التثبيت</h2>
       <ul>
-        <li>تأكد من كلمة سر الشهادة، ومن أن الـ <code>.mobileprovision</code> صادر مع نفس شهادة الـ <code>.p12</code>.</li>
-        <li>إذا الشهادة منتهية أو ملغية، التوقيع ما يكتمل — تحتاج شهادة سارية.</li>
-        <li>إذا التطبيق تثبّت بس ما يفتح، فعّل <b>وضع المطوّر</b>: الإعدادات ← الخصوصية والأمان ← وضع المطوّر.</li>
+        <li data-ar="تأكد من كلمة سر الشهادة، ومن أن الـ <code>.mobileprovision</code> صادر مع نفس شهادة الـ <code>.p12</code>." data-en="Double-check the certificate password, and that the <code>.mobileprovision</code> was issued with the same certificate as the <code>.p12</code>.">تأكد من كلمة سر الشهادة، ومن أن الـ <code>.mobileprovision</code> صادر مع نفس شهادة الـ <code>.p12</code>.</li>
+        <li data-ar="إذا الشهادة منتهية أو ملغية، التوقيع ما يكتمل — تحتاج شهادة سارية." data-en="If the certificate is expired or revoked, signing won't complete — you need a valid certificate.">إذا الشهادة منتهية أو ملغية، التوقيع ما يكتمل — تحتاج شهادة سارية.</li>
+        <li data-ar="إذا التطبيق تثبّت بس ما يفتح، فعّل <b>وضع المطوّر</b>: الإعدادات ← الخصوصية والأمان ← وضع المطوّر." data-en="If the app installs but won't open, turn on <b>Developer Mode</b>: Settings → Privacy & Security → Developer Mode.">إذا التطبيق تثبّت بس ما يفتح، فعّل <b>وضع المطوّر</b>: الإعدادات ← الخصوصية والأمان ← وضع المطوّر.</li>
       </ul>
     </section>
 
-    <!-- ===== Proxy ===== -->
-    <div class="proxy-strip" id="proxy">
+    <div class="proxy-strip glass" id="proxy">
       <div>
-        <h3>⚡ بروكسي MTProto مجاني</h3>
-        <p>بروكسي على سيرفري الخاص — سريع وبدون إعلانات، ومجاني للجميع.</p>
+        <h3 data-ar="⚡ بروكسي MTProto مجاني" data-en="⚡ Free MTProto Proxy">⚡ بروكسي MTProto مجاني</h3>
+        <p data-ar="بروكسي على سيرفري الخاص — سريع وبدون إعلانات، ومجاني للجميع." data-en="A proxy on my own server — fast, ad-free, and free for everyone.">بروكسي على سيرفري الخاص — سريع وبدون إعلانات، ومجاني للجميع.</p>
       </div>
-      <a class="pbtn" href="https://t.me/proxy?server=172.99.188.64&port=3576&secret=dda58f17fcf1ece7498b6479dc9f8a78ea">تفعيل البروكسي</a>
+      <a class="pbtn" href="https://t.me/proxy?server=172.99.188.64&port=3576&secret=dda58f17fcf1ece7498b6479dc9f8a78ea" data-ar="تفعيل البروكسي" data-en="Activate proxy">تفعيل البروكسي</a>
     </div>
 
   </main>
@@ -241,32 +269,66 @@
 <footer>
   <div class="footer-in">
     <div class="footer-brand">
-      <a class="nav-logo" href="#">
+      <a class="logo" href="#">
         <img src="https://github.com/O87l.png" alt="AbdDev">
-        <span class="nav-logo-text">Abd<span>Dev</span></span>
+        <b>Abd<span>Dev</span></b>
       </a>
-      <p>عبدالباسط خضير — مطور iOS وصانع محتوى من العراق. أبني أدوات وتطبيقات للناس، وأنشرها عبر قناتي.</p>
+      <p data-ar="عبدالباسط خضير — مطور iOS وصانع محتوى من العراق. أبني أدوات وتطبيقات للناس، وأنشرها عبر قناتي." data-en="Abdulbasit Khudair — an iOS developer and content creator from Iraq. I build tools and apps for people and publish them through my channel.">عبدالباسط خضير — مطور iOS وصانع محتوى من العراق. أبني أدوات وتطبيقات للناس، وأنشرها عبر قناتي.</p>
     </div>
     <div>
-      <div class="footer-col-title">الخدمات</div>
+      <div class="footer-col-title" data-ar="الخدمات" data-en="Services">الخدمات</div>
       <ul class="footer-links">
-        <li><a href="#signer">توقيع التطبيقات</a></li>
-        <li><a href="#proxy">بروكسي MTProto</a></li>
+        <li><a href="#signer" data-ar="توقيع التطبيقات" data-en="App signing">توقيع التطبيقات</a></li>
+        <li><a href="#proxy" data-ar="بروكسي MTProto" data-en="MTProto proxy">بروكسي MTProto</a></li>
       </ul>
     </div>
     <div>
-      <div class="footer-col-title">تواصل</div>
+      <div class="footer-col-title" data-ar="تواصل" data-en="Contact">تواصل</div>
       <ul class="footer-links">
-        <li><a href="https://t.me/ipafilesfor">تيليغرام</a></li>
-        <li><a href="https://www.tiktok.com/@087.n">تيك توك</a></li>
-        <li><a href="https://www.instagram.com/087.e">انستغرام</a></li>
+        <li><a href="https://t.me/ipafilesfor" data-ar="تيليغرام" data-en="Telegram">تيليغرام</a></li>
+        <li><a href="https://www.tiktok.com/@087.n" data-ar="تيك توك" data-en="TikTok">تيك توك</a></li>
+        <li><a href="https://www.instagram.com/087.e" data-ar="انستغرام" data-en="Instagram">انستغرام</a></li>
         <li><a href="https://x.com/Anpkqt">X</a></li>
         <li><a href="https://github.com/O87l">GitHub</a></li>
       </ul>
     </div>
   </div>
-  <div class="footer-copyright">© 2026 عبدالباسط خضير — AbdDev. جميع الحقوق محفوظة.</div>
+  <div class="copyright" data-ar="© 2026 عبدالباسط خضير — AbdDev. جميع الحقوق محفوظة." data-en="© 2026 Abdulbasit Khudair — AbdDev. All rights reserved.">© 2026 عبدالباسط خضير — AbdDev. جميع الحقوق محفوظة.</div>
 </footer>
+
+<script>
+  // Theme: auto (system) → manual toggle light/dark
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('themeBtn');
+  function systemDark(){ return window.matchMedia('(prefers-color-scheme: dark)').matches; }
+  function syncThemeIcon(){
+    var t = root.getAttribute('data-theme');
+    var dark = t === 'dark' || (t === 'auto' && systemDark());
+    themeBtn.textContent = dark ? '☀️' : '🌙';
+  }
+  themeBtn.addEventListener('click', function(){
+    var t = root.getAttribute('data-theme');
+    var dark = t === 'dark' || (t === 'auto' && systemDark());
+    root.setAttribute('data-theme', dark ? 'light' : 'dark');
+    syncThemeIcon();
+  });
+  syncThemeIcon();
+
+  // Language: Arabic (RTL) ⇄ English (LTR)
+  var langBtn = document.getElementById('langBtn');
+  var lang = 'ar';
+  function setLang(next){
+    lang = next;
+    root.setAttribute('lang', next === 'ar' ? 'ar' : 'en');
+    root.setAttribute('dir', next === 'ar' ? 'rtl' : 'ltr');
+    document.querySelectorAll('[data-ar]').forEach(function(el){
+      el.innerHTML = next === 'ar' ? el.getAttribute('data-ar') : el.getAttribute('data-en');
+    });
+    langBtn.textContent = next === 'ar' ? 'EN' : 'عربي';
+    document.title = next === 'ar' ? 'AbdDev — توقيع التطبيقات' : 'AbdDev — IPA Signer';
+  }
+  langBtn.addEventListener('click', function(){ setLang(lang === 'ar' ? 'en' : 'ar'); });
+</script>
 
 </body>
 </html>
