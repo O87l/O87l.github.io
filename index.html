@@ -5,36 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AbdDev — توقيع التطبيقات | IPA Signer</title>
 <meta name="description" content="Sign IPA files with your own certificate on iPhone using Lube by AbdDev. وقّع تطبيقات IPA بشهادتك الخاصة من الآيفون مع تطبيق Lube.">
-<link rel="icon" href="https://github.com/O87l.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230066cc'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='700' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <style>
-  /* ===== Design tokens: Apple DESIGN.md + Lube backdrop ===== */
   :root{
     --primary:#0066cc; --primary-focus:#0071e3; --primary-on-dark:#2997ff;
     --ink:#1d1d1f; --muted-80:#333333; --muted-48:#7a7a7a;
     --canvas:#ffffff; --parchment:#f5f5f7; --pearl:#fafafc;
-    --tile-1:#272729; --tile-2:#2a2a2c; --tile-3:#252527; --black:#000000;
-    --hairline:#e0e0e0; --divider-soft:#f0f0f0;
-    --on-dark:#ffffff; --body-on-dark-muted:#cccccc;
-    --card-bg:#ffffff; --zone-bg:#fafafc;
+    --tile-1:#272729; --tile-2:#2a2a2c; --tile-3:#252527;
+    --hairline:#e0e0e0; --card-bg:#ffffff; --zone-bg:#fafafc;
     --grid:rgba(29,29,31,.05); --bloom1:rgba(255,255,255,.9); --bloom2:rgba(190,198,212,.45);
     --footer-bg:#f5f5f7;
+    --glass-stroke:rgba(255,255,255,.45); --glass-txt:#1d1d1f;
   }
   html[data-theme="dark"]{
-    --ink:#ffffff; --muted-80:#cccccc; --muted-48:#7a7a7a;
+    --ink:#ffffff; --muted-80:#cccccc;
     --canvas:#000000; --parchment:#000000; --pearl:#161618;
-    --hairline:rgba(255,255,255,.14); --divider-soft:rgba(255,255,255,.08);
-    --card-bg:#1c1c1f; --zone-bg:#161618;
+    --hairline:rgba(255,255,255,.14); --card-bg:#1c1c1f; --zone-bg:#161618;
     --grid:rgba(255,255,255,.07); --bloom1:rgba(255,255,255,.10); --bloom2:rgba(255,255,255,.08);
-    --footer-bg:#101012;
+    --footer-bg:#101012; --glass-txt:#ffffff;
   }
   @media (prefers-color-scheme: dark){
     html[data-theme="auto"]{
-      --ink:#ffffff; --muted-80:#cccccc; --muted-48:#7a7a7a;
+      --ink:#ffffff; --muted-80:#cccccc;
       --canvas:#000000; --parchment:#000000; --pearl:#161618;
-      --hairline:rgba(255,255,255,.14); --divider-soft:rgba(255,255,255,.08);
-      --card-bg:#1c1c1f; --zone-bg:#161618;
+      --hairline:rgba(255,255,255,.14); --card-bg:#1c1c1f; --zone-bg:#161618;
       --grid:rgba(255,255,255,.07); --bloom1:rgba(255,255,255,.10); --bloom2:rgba(255,255,255,.08);
-      --footer-bg:#101012;
+      --footer-bg:#101012; --glass-txt:#ffffff;
     }
   }
   *{margin:0;padding:0;box-sizing:border-box}
@@ -44,7 +40,6 @@
     font-size:17px; line-height:1.47; letter-spacing:-0.374px;
     transition:background .3s ease, color .3s ease;
   }
-  /* Lube backdrop: ambient blooms + 40px technical grid */
   .backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--parchment);transition:background .3s ease}
   .backdrop::before,.backdrop::after{content:"";position:absolute;border-radius:50%}
   .backdrop::before{width:460px;height:460px;background:var(--bloom1);filter:blur(105px);top:-260px;inset-inline-start:-150px}
@@ -54,77 +49,106 @@
   a:hover{text-decoration:underline}
   .container{max-width:980px;margin:0 auto;padding:0 22px}
 
-  /* ===== Global nav (Apple: black, 44px, 12px links) ===== */
+  /* ============ LIQUID GLASS BUTTONS (real, interactive) ============ */
+  .glass-btn{
+    --mx:50%; --my:50%;
+    position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:13px 30px; border-radius:9999px; border:1px solid var(--glass-stroke);
+    font-family:inherit; font-size:17px; font-weight:600; letter-spacing:-0.374px;
+    color:var(--glass-txt); cursor:pointer; text-decoration:none !important;
+    background:linear-gradient(135deg, rgba(255,255,255,.34), rgba(255,255,255,.10) 38%, rgba(255,255,255,.04) 62%, rgba(255,255,255,.20));
+    -webkit-backdrop-filter:blur(16px) saturate(1.9); backdrop-filter:blur(16px) saturate(1.9);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.65),
+      inset 0 -1px 0 rgba(255,255,255,.18),
+      inset 1px 0 0 rgba(255,255,255,.22),
+      inset -1px 0 0 rgba(255,255,255,.10),
+      0 12px 32px rgba(10,16,30,.20);
+    transition:transform .45s cubic-bezier(.34,1.8,.5,1), box-shadow .3s ease, filter .3s ease;
+    overflow:hidden; isolation:isolate; will-change:transform;
+  }
+  .glass-btn::before{ /* travelling specular highlight that follows the pointer */
+    content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit;
+    background:radial-gradient(180px circle at var(--mx) var(--my), rgba(255,255,255,.55), rgba(255,255,255,.12) 45%, transparent 70%);
+    opacity:0; transition:opacity .25s ease;
+  }
+  .glass-btn::after{ /* top refraction sheen */
+    content:""; position:absolute; left:6%; right:6%; top:1px; height:45%; border-radius:9999px; z-index:-1;
+    background:linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0));
+    pointer-events:none;
+  }
+  .glass-btn:hover{ transform:translateY(-1px) scale(1.03); filter:brightness(1.05);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.2), inset 1px 0 0 rgba(255,255,255,.25), inset -1px 0 0 rgba(255,255,255,.12), 0 18px 42px rgba(10,16,30,.26); }
+  .glass-btn:hover::before{opacity:1}
+  .glass-btn:active{ transform:scale(.94); transition:transform .12s ease-out; }
+  .glass-btn.primary{
+    color:#fff; border-color:rgba(255,255,255,.5);
+    background:linear-gradient(135deg, rgba(0,113,227,.78), rgba(0,102,204,.55) 45%, rgba(0,102,204,.42) 65%, rgba(41,151,255,.6));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.15), inset 1px 0 0 rgba(255,255,255,.2), 0 14px 36px rgba(0,102,204,.38);
+    text-shadow:0 1px 2px rgba(0,40,90,.25);
+  }
+  .glass-btn.green{
+    color:#fff; border-color:rgba(255,255,255,.5);
+    background:linear-gradient(135deg, rgba(34,197,94,.8), rgba(22,163,74,.55) 45%, rgba(22,163,74,.42) 65%, rgba(74,222,128,.6));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.15), inset 1px 0 0 rgba(255,255,255,.2), 0 14px 36px rgba(22,163,74,.35);
+    text-shadow:0 1px 2px rgba(0,60,20,.25);
+  }
+  .glass-btn.small{padding:8px 18px;font-size:14px}
+  .glass-btn.block{display:flex;width:100%;padding:15px;font-size:17.5px}
+  .icon-btn{
+    --mx:50%; --my:50%;
+    position:relative; width:32px; height:32px; border-radius:9999px; flex:none;
+    border:1px solid rgba(255,255,255,.35); cursor:pointer; color:#fff;
+    font-family:inherit; font-size:12.5px; font-weight:700;
+    background:linear-gradient(135deg, rgba(255,255,255,.30), rgba(255,255,255,.08) 45%, rgba(255,255,255,.16));
+    -webkit-backdrop-filter:blur(12px) saturate(1.8); backdrop-filter:blur(12px) saturate(1.8);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 6px 16px rgba(0,0,0,.25);
+    display:inline-flex; align-items:center; justify-content:center;
+    transition:transform .4s cubic-bezier(.34,1.8,.5,1);
+    overflow:hidden; isolation:isolate;
+  }
+  .icon-btn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(70px circle at var(--mx) var(--my), rgba(255,255,255,.5), transparent 70%);opacity:0;transition:opacity .25s ease}
+  .icon-btn:hover{transform:scale(1.1)} .icon-btn:hover::before{opacity:1}
+  .icon-btn:active{transform:scale(.9)}
+
+  /* ===== Global nav ===== */
   .global-nav{background:#000;color:#fff;position:sticky;top:0;z-index:60}
   .global-nav .in{max-width:1024px;margin:0 auto;padding:0 22px;height:44px;display:flex;align-items:center;justify-content:space-between}
-  .global-nav .brand{display:flex;align-items:center;gap:8px;color:#fff;font-size:12px;font-weight:600;letter-spacing:-0.12px}
+  .global-nav .brand{color:#fff;font-size:13px;font-weight:700;letter-spacing:-0.12px}
   .global-nav .brand:hover{text-decoration:none}
-  .global-nav .brand img{width:22px;height:22px;border-radius:6px}
+  .global-nav .brand span{color:var(--primary-on-dark)}
   .global-nav .links{display:flex;gap:24px;align-items:center}
   .global-nav .links a{color:#f5f5f7;font-size:12px;letter-spacing:-0.12px;opacity:.85}
   .global-nav .links a:hover{opacity:1;text-decoration:none}
   @media(max-width:640px){.global-nav .links a{display:none}}
-  .icon-btn{
-    width:32px;height:32px;border-radius:9999px;border:none;cursor:pointer;
-    background:rgba(210,210,215,.28);color:#fff;font-size:13px;font-weight:700;
-    display:inline-flex;align-items:center;justify-content:center;font-family:inherit;
-  }
   .toggles{display:flex;gap:8px}
 
-  /* ===== Sub-nav (frosted, 52px) ===== */
-  .sub-nav{
-    position:sticky;top:44px;z-index:55;height:52px;
-    background:color-mix(in srgb, var(--parchment) 72%, transparent);
-    backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);
-    border-bottom:1px solid var(--hairline);
-  }
+  /* ===== Sub-nav (frosted) ===== */
+  .sub-nav{position:sticky;top:44px;z-index:55;height:52px;background:color-mix(in srgb, var(--parchment) 70%, transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-bottom:1px solid var(--hairline)}
   .sub-nav .in{max-width:1024px;margin:0 auto;padding:0 22px;height:52px;display:flex;align-items:center;justify-content:space-between}
-  .sub-nav .title{font-family:"SF Pro Display",system-ui,-apple-system,sans-serif;font-size:21px;font-weight:600;letter-spacing:0.231px;color:var(--ink)}
-  .btn{
-    display:inline-block;background:var(--primary);color:#fff !important;border-radius:9999px;
-    padding:11px 22px;font-size:17px;line-height:1.47;letter-spacing:-0.374px;
-    transition:transform .15s ease, background .15s ease;
-  }
-  .btn:hover{text-decoration:none;background:var(--primary-focus)}
-  .btn:active{transform:scale(.97)}
-  .btn.small{padding:6px 14px;font-size:14px}
-  .btn.hero{padding:14px 28px;font-size:18px;font-weight:300}
-  .btn.ghost{background:var(--pearl);color:var(--primary) !important;border:1px solid var(--divider-soft)}
+  .sub-nav .title{font-family:"SF Pro Display",system-ui,-apple-system,sans-serif;font-size:21px;font-weight:600;letter-spacing:0.231px}
 
   /* ===== Tiles ===== */
-  .tile{padding:80px 0}
+  .tile{padding:84px 0}
   .tile .container{text-align:center}
   .eyebrow{font-size:21px;font-weight:600;letter-spacing:0.231px;color:var(--primary);margin-bottom:10px}
-  html[data-theme="dark"] .eyebrow{color:var(--primary-on-dark)}
-  @media (prefers-color-scheme: dark){ html[data-theme="auto"] .eyebrow{color:var(--primary-on-dark)} }
-  h1.hero-display{
-    font-family:"SF Pro Display",system-ui,-apple-system,sans-serif;
-    font-size:56px;font-weight:600;line-height:1.07;letter-spacing:-0.28px;max-width:720px;margin:0 auto;
-  }
-  @media(max-width:640px){h1.hero-display{font-size:40px}}
-  .lead{font-family:"SF Pro Display",system-ui,-apple-system,sans-serif;font-size:28px;font-weight:400;line-height:1.14;letter-spacing:0.196px;color:var(--muted-80);max-width:640px;margin:18px auto 0}
+  h1.hero-display{font-family:"SF Pro Display",system-ui,-apple-system,sans-serif;font-size:56px;font-weight:600;line-height:1.07;letter-spacing:-0.28px;max-width:720px;margin:0 auto}
+  @media(max-width:640px){h1.hero-display{font-size:39px}}
+  .lead{font-family:"SF Pro Display",system-ui,-apple-system,sans-serif;font-size:28px;font-weight:400;line-height:1.16;letter-spacing:0.196px;color:var(--muted-80);max-width:620px;margin:18px auto 0}
   @media(max-width:640px){.lead{font-size:22px}}
-  .cta-row{display:flex;gap:14px;justify-content:center;margin-top:30px;flex-wrap:wrap}
-  .ava-hero{width:110px;height:110px;border-radius:26px;object-fit:cover;margin-bottom:26px;box-shadow:rgba(0,0,0,.22) 3px 5px 30px}
-
-  .tile-dark{background:var(--tile-1);color:var(--on-dark)}
-  .tile-dark-3{background:var(--tile-3);color:var(--on-dark)}
-  .tile-dark h2, .tile-dark-3 h2{color:#fff}
-  .tile-dark p, .tile-dark-3 p{color:var(--body-on-dark-muted)}
-  .tile-dark a, .tile-dark-3 a{color:var(--primary-on-dark)}
+  .cta-row{display:flex;gap:14px;justify-content:center;margin-top:32px;flex-wrap:wrap}
+  .tile-dark{background:var(--tile-1);color:#fff}
+  .tile-dark-3{background:var(--tile-3);color:#fff}
   h2.display-lg{font-family:"SF Pro Display",system-ui,-apple-system,sans-serif;font-size:40px;font-weight:600;line-height:1.1;margin-bottom:14px}
-  @media(max-width:640px){h2.display-lg{font-size:32px}}
-  .tile p.body{max-width:640px;margin:0 auto;color:var(--muted-80);text-align:center}
-  .tile-dark p.body{color:var(--body-on-dark-muted)}
+  @media(max-width:640px){h2.display-lg{font-size:31px}}
+  .tile p.body{max-width:620px;margin:0 auto;color:var(--muted-80);text-align:center}
+  .tile-dark p.body,.tile-dark-3 p.body{color:#cccccc}
 
-  /* Signer card inside the dark tile */
-  .signer-card{
-    background:var(--tile-2);border:1px solid rgba(255,255,255,.1);border-radius:18px;
-    max-width:760px;margin:36px auto 0;padding:28px;text-align:start;
-  }
-  .form-label{display:block;font-size:14px;font-weight:600;letter-spacing:-0.224px;color:#fff;margin-bottom:9px;text-align:start}
+  /* Signer card */
+  .signer-card{background:var(--tile-2);border:1px solid rgba(255,255,255,.1);border-radius:18px;max-width:760px;margin:38px auto 0;padding:28px;text-align:start}
+  .form-label{display:block;font-size:14px;font-weight:600;letter-spacing:-0.224px;color:#fff;margin-bottom:9px}
   .form-label .req{color:#ff9d6e}
-  .form-label small{display:block;color:var(--body-on-dark-muted);font-weight:400;font-size:12.5px;margin-top:2px}
+  .form-label small{display:block;color:#cccccc;font-weight:400;font-size:12.5px;margin-top:2px}
   .form-group{margin-bottom:18px}
   .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:640px){.form-row{grid-template-columns:1fr}}
@@ -133,25 +157,22 @@
   .upload-icon{font-size:24px;margin-bottom:5px}
   .upload-text{font-weight:600;font-size:15px;color:#fff}
   .upload-text span{color:var(--primary-on-dark)}
-  .upload-filename{color:var(--body-on-dark-muted);font-size:12px;margin-top:3px;direction:ltr}
+  .upload-filename{color:#cccccc;font-size:12px;margin-top:3px;direction:ltr}
   .option-toggle{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:15px 17px}
   .option-toggle .dot{flex:none;width:20px;height:20px;border-radius:50%;background:var(--primary);margin-top:3px;position:relative}
   .option-toggle .dot::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff}
   .option-toggle-title{font-weight:600;font-size:14.5px;color:#fff}
-  .option-toggle-copy{color:var(--body-on-dark-muted);font-size:13.5px;line-height:1.6}
-  .sign-btn{display:block;text-align:center;background:var(--primary);color:#fff !important;font-weight:600;font-size:17px;padding:13px;border-radius:9999px;margin-top:4px;transition:transform .15s ease, background .15s ease}
-  .sign-btn:hover{background:var(--primary-focus);text-decoration:none}
-  .sign-btn:active{transform:scale(.98)}
-  .privacy{color:var(--body-on-dark-muted);font-size:12.5px;text-align:center;margin-top:14px}
+  .option-toggle-copy{color:#cccccc;font-size:13.5px;line-height:1.6}
+  .privacy{color:#cccccc;font-size:12.5px;text-align:center;margin-top:14px}
   .privacy b{color:#fff}
 
-  /* Utility cards (store style) */
-  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:860px;margin:34px auto 0}
+  /* Utility cards + steps */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:860px;margin:36px auto 0}
   @media(max-width:760px){.cards{grid-template-columns:1fr}}
   .u-card{background:var(--card-bg);border:1px solid var(--hairline);border-radius:18px;padding:24px;text-align:start}
   .u-card .ic{font-size:26px;margin-bottom:10px}
   .u-card h3{font-size:17px;font-weight:600;letter-spacing:-0.374px;margin-bottom:5px}
-  .u-card p{font-size:14px;line-height:1.43;letter-spacing:-0.224px;color:var(--muted-80)}
+  .u-card p{font-size:14px;line-height:1.45;letter-spacing:-0.224px;color:var(--muted-80)}
   .steps{max-width:640px;margin:30px auto 0;text-align:start;list-style:none;counter-reset:step}
   .steps li{counter-increment:step;position:relative;padding-inline-start:46px;margin-bottom:16px;color:var(--muted-80)}
   .steps li::before{content:counter(step);position:absolute;inset-inline-start:0;top:1px;width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;letter-spacing:0}
@@ -160,19 +181,12 @@
   .plain-list{max-width:640px;margin:22px auto 0;text-align:start;color:var(--muted-80);padding-inline-start:20px;line-height:1.9}
   .plain-list b{color:var(--ink)}
 
-  /* ===== Footer (parchment, fine print) ===== */
+  /* ===== Footer — accounts only ===== */
   footer{background:var(--footer-bg);color:var(--muted-80);font-size:12px;line-height:1.5;letter-spacing:-0.12px}
-  .footer-in{max-width:1024px;margin:0 auto;padding:48px 22px 30px;display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap}
-  .f-title{font-weight:600;color:var(--ink);font-size:12px;margin-bottom:9px}
-  .footer-links{list-style:none}
-  .footer-links li{margin-bottom:7px}
-  .footer-links a{color:var(--muted-80);font-size:12px}
-  .footer-links a:hover{color:var(--ink)}
-  .f-brand{max-width:280px}
-  .f-brand .brandline{display:flex;align-items:center;gap:8px;margin-bottom:9px}
-  .f-brand img{width:24px;height:24px;border-radius:7px}
-  .f-brand b{color:var(--ink);font-size:13px}
-  .copyright{border-top:1px solid var(--hairline);max-width:1024px;margin:0 auto;padding:16px 22px;color:var(--muted-48)}
+  .footer-in{max-width:1024px;margin:0 auto;padding:44px 22px 26px;text-align:center}
+  .accounts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+  .copyright{border-top:1px solid var(--hairline);max-width:1024px;margin:0 auto;padding:16px 22px;color:var(--muted-48);text-align:center}
+  .f-name{font-weight:700;color:var(--ink);font-size:14px;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -182,15 +196,11 @@
 <!-- Global nav -->
 <div class="global-nav">
   <div class="in">
-    <a class="brand" href="#">
-      <img src="https://github.com/O87l.png" alt="AbdDev">
-      <span>AbdDev</span>
-    </a>
+    <a class="brand" href="#">Abd<span>Dev</span></a>
     <div class="links">
       <a href="#signer" data-ar="الموقّع" data-en="Signer">الموقّع</a>
       <a href="#how" data-ar="طريقة التوقيع" data-en="How to sign">طريقة التوقيع</a>
       <a href="#proxy" data-ar="البروكسي" data-en="Proxy">البروكسي</a>
-      <a href="https://t.me/ipafilesfor" data-ar="تيليغرام" data-en="Telegram">تيليغرام</a>
     </div>
     <div class="toggles">
       <button class="icon-btn" id="langBtn" type="button" title="Language">EN</button>
@@ -203,30 +213,28 @@
 <div class="sub-nav">
   <div class="in">
     <span class="title" data-ar="توقيع التطبيقات" data-en="App Signing">توقيع التطبيقات</span>
-    <a class="btn small" href="https://t.me/ipafilesfor" data-ar="تحميل Lube" data-en="Get Lube">تحميل Lube</a>
+    <a class="glass-btn small" href="https://t.me/ipafilesfor" data-ar="تحميل Lube" data-en="Get Lube">تحميل Lube</a>
   </div>
 </div>
 
-<!-- Hero tile -->
+<!-- Hero -->
 <div class="tile">
   <div class="container">
-    <img class="ava-hero" src="https://github.com/O87l.png" alt="AbdDev">
     <div class="eyebrow">Lube</div>
     <h1 class="hero-display" data-ar="وقّع تطبيقاتك.<br>من جهازك نفسه." data-en="Sign your apps.<br>Right on your device.">وقّع تطبيقاتك.<br>من جهازك نفسه.</h1>
     <p class="lead" data-ar="موقّع IPA بشهادتك الخاصة — على الآيفون مباشرة، وبدون كمبيوتر." data-en="An IPA signer with your own certificate — right on iPhone, no computer needed.">موقّع IPA بشهادتك الخاصة — على الآيفون مباشرة، وبدون كمبيوتر.</p>
     <div class="cta-row">
-      <a class="btn hero" href="https://t.me/ipafilesfor" data-ar="تحميل Lube" data-en="Download Lube">تحميل Lube</a>
-      <a class="btn hero ghost" href="#how" data-ar="شلون يشتغل؟" data-en="How it works">شلون يشتغل؟</a>
+      <a class="glass-btn primary" href="https://t.me/ipafilesfor" data-ar="تحميل Lube" data-en="Download Lube">تحميل Lube</a>
+      <a class="glass-btn" href="#how" data-ar="شلون يشتغل؟" data-en="How it works">شلون يشتغل؟</a>
     </div>
   </div>
 </div>
 
-<!-- Signer tile (dark) -->
+<!-- Signer (dark tile) -->
 <div class="tile tile-dark" id="signer">
   <div class="container">
     <h2 class="display-lg" data-ar="الموقّع" data-en="The Signer">الموقّع</h2>
     <p class="body" data-ar="ثلاثة ملفات فقط بينك وبين تطبيق موقّع جاهز للتثبيت." data-en="Just three files between you and a signed, install-ready app.">ثلاثة ملفات فقط بينك وبين تطبيق موقّع جاهز للتثبيت.</p>
-
     <div class="signer-card">
       <div class="form-group">
         <span class="form-label"><span data-ar="ملف التطبيق" data-en="App file">ملف التطبيق</span> <span class="req">*</span><small data-ar="التطبيق اللي تريد توقّعه" data-en="The app you want to sign">التطبيق اللي تريد توقّعه</small></span>
@@ -263,13 +271,13 @@
           </div>
         </div>
       </div>
-      <a class="sign-btn" href="https://t.me/ipafilesfor" data-ar="البدء بالتوقيع مع Lube" data-en="Start signing with Lube">البدء بالتوقيع مع Lube</a>
+      <a class="glass-btn primary block" href="https://t.me/ipafilesfor" data-ar="البدء بالتوقيع مع Lube" data-en="Start signing with Lube">البدء بالتوقيع مع Lube</a>
       <p class="privacy" data-ar="<b>الخصوصية:</b> التوقيع كله يتم محلياً داخل التطبيق — شهادتك وملفاتك تبقى على جهازك." data-en="<b>Privacy:</b> all signing is done locally inside the app — your certificate and files stay on your device."><b>الخصوصية:</b> التوقيع كله يتم محلياً داخل التطبيق — شهادتك وملفاتك تبقى على جهازك.</p>
     </div>
   </div>
 </div>
 
-<!-- What you need + how (light tile) -->
+<!-- Needs + how -->
 <div class="tile" id="how">
   <div class="container">
     <h2 class="display-lg" data-ar="شنو تحتاج" data-en="What you need">شنو تحتاج</h2>
@@ -291,8 +299,7 @@
         <p data-ar="ملف <code>.mobileprovision</code> الصادر مع نفس الشهادة." data-en="The <code>.mobileprovision</code> file issued with the same certificate.">ملف <code>.mobileprovision</code> الصادر مع نفس الشهادة.</p>
       </div>
     </div>
-
-    <h2 class="display-lg" style="margin-top:70px" data-ar="شلون توقّع" data-en="How to sign">شلون توقّع</h2>
+    <h2 class="display-lg" style="margin-top:72px" data-ar="شلون توقّع" data-en="How to sign">شلون توقّع</h2>
     <ol class="steps">
       <li data-ar="<b>استورد الشهادة</b>أضف ملف الـ <code>.p12</code> وملف الـ <code>.mobileprovision</code> إلى Lube." data-en="<b>Import the certificate</b>Add the <code>.p12</code> file and the <code>.mobileprovision</code> file to Lube."><b>استورد الشهادة</b>أضف ملف الـ <code>.p12</code> وملف الـ <code>.mobileprovision</code> إلى Lube.</li>
       <li data-ar="<b>استورد التطبيق</b>اختر ملف الـ <code>.ipa</code> اللي تريد توقّعه." data-en="<b>Import the app</b>Choose the <code>.ipa</code> file you want to sign."><b>استورد التطبيق</b>اختر ملف الـ <code>.ipa</code> اللي تريد توقّعه.</li>
@@ -302,7 +309,7 @@
   </div>
 </div>
 
-<!-- Troubleshooting (parchment tile) -->
+<!-- Troubleshooting -->
 <div class="tile" style="background:var(--pearl)">
   <div class="container">
     <h2 class="display-lg" data-ar="إذا فشل التوقيع أو التثبيت" data-en="If signing or installing fails">إذا فشل التوقيع أو التثبيت</h2>
@@ -314,58 +321,52 @@
   </div>
 </div>
 
-<!-- Proxy tile (dark 3) -->
+<!-- Proxy (dark tile) -->
 <div class="tile tile-dark-3" id="proxy">
   <div class="container">
-    <div class="eyebrow" data-ar="مجاني للجميع" data-en="Free for everyone">مجاني للجميع</div>
+    <div class="eyebrow" style="color:var(--primary-on-dark)" data-ar="مجاني للجميع" data-en="Free for everyone">مجاني للجميع</div>
     <h2 class="display-lg" data-ar="بروكسي MTProto خاص" data-en="A private MTProto proxy">بروكسي MTProto خاص</h2>
     <p class="body" data-ar="على سيرفري الخاص في أمستردام — سريع ومستقر وبدون إعلانات. أي شخص يقدر يفعّله وينشره لمستخدميه." data-en="On my own server in Amsterdam — fast, stable and ad-free. Anyone can activate it and share it with their users.">على سيرفري الخاص في أمستردام — سريع ومستقر وبدون إعلانات. أي شخص يقدر يفعّله وينشره لمستخدميه.</p>
     <div class="cta-row">
-      <a class="btn hero" href="https://t.me/proxy?server=172.99.188.64&port=3576&secret=dda58f17fcf1ece7498b6479dc9f8a78ea" data-ar="تفعيل البروكسي" data-en="Activate the proxy">تفعيل البروكسي</a>
+      <a class="glass-btn green" href="https://t.me/proxy?server=172.99.188.64&port=3576&secret=dda58f17fcf1ece7498b6479dc9f8a78ea" data-ar="⚡ تفعيل البروكسي" data-en="⚡ Activate the proxy">⚡ تفعيل البروكسي</a>
     </div>
   </div>
 </div>
 
-<!-- Footer -->
+<!-- Footer: accounts only -->
 <footer>
   <div class="footer-in">
-    <div class="f-brand">
-      <div class="brandline">
-        <img src="https://github.com/O87l.png" alt="AbdDev">
-        <b>AbdDev</b>
-      </div>
-      <p data-ar="عبدالباسط خضير — مطور iOS وصانع محتوى من العراق. أبني أدوات وتطبيقات للناس، وأنشرها عبر قناتي." data-en="Abdulbasit Khudair — an iOS developer and content creator from Iraq. I build tools and apps for people and publish them through my channel.">عبدالباسط خضير — مطور iOS وصانع محتوى من العراق. أبني أدوات وتطبيقات للناس، وأنشرها عبر قناتي.</p>
-    </div>
-    <div>
-      <div class="f-title" data-ar="الخدمات" data-en="Services">الخدمات</div>
-      <ul class="footer-links">
-        <li><a href="#signer" data-ar="توقيع التطبيقات" data-en="App signing">توقيع التطبيقات</a></li>
-        <li><a href="#proxy" data-ar="بروكسي MTProto" data-en="MTProto proxy">بروكسي MTProto</a></li>
-      </ul>
-    </div>
-    <div>
-      <div class="f-title" data-ar="تواصل" data-en="Contact">تواصل</div>
-      <ul class="footer-links">
-        <li><a href="https://t.me/ipafilesfor" data-ar="تيليغرام" data-en="Telegram">تيليغرام</a></li>
-        <li><a href="https://www.tiktok.com/@087.n" data-ar="تيك توك" data-en="TikTok">تيك توك</a></li>
-        <li><a href="https://www.instagram.com/087.e" data-ar="انستغرام" data-en="Instagram">انستغرام</a></li>
-        <li><a href="https://x.com/Anpkqt">X</a></li>
-        <li><a href="https://github.com/O87l">GitHub</a></li>
-      </ul>
+    <div class="f-name">AbdDev</div>
+    <p style="margin-bottom:18px" data-ar="عبدالباسط خضير — مطور iOS وصانع محتوى من العراق" data-en="Abdulbasit Khudair — iOS developer & content creator from Iraq">عبدالباسط خضير — مطور iOS وصانع محتوى من العراق</p>
+    <div class="accounts">
+      <a class="glass-btn small" href="https://t.me/ipafilesfor" data-ar="تيليغرام" data-en="Telegram">تيليغرام</a>
+      <a class="glass-btn small" href="https://www.tiktok.com/@087.n" data-ar="تيك توك" data-en="TikTok">تيك توك</a>
+      <a class="glass-btn small" href="https://www.instagram.com/087.e" data-ar="انستغرام" data-en="Instagram">انستغرام</a>
+      <a class="glass-btn small" href="https://x.com/Anpkqt">X</a>
+      <a class="glass-btn small" href="https://github.com/O87l">GitHub</a>
     </div>
   </div>
   <div class="copyright" data-ar="© 2026 عبدالباسط خضير — AbdDev. جميع الحقوق محفوظة." data-en="© 2026 Abdulbasit Khudair — AbdDev. All rights reserved.">© 2026 عبدالباسط خضير — AbdDev. جميع الحقوق محفوظة.</div>
 </footer>
 
 <script>
+  // Liquid Glass pointer tracking: the specular highlight follows the finger/mouse
+  document.querySelectorAll('.glass-btn, .icon-btn').forEach(function(el){
+    el.addEventListener('pointermove', function(e){
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+  });
+  // Theme toggle
   var root = document.documentElement;
-  var themeBtn = document.getElementById('themeBtn');
   function systemDark(){ return window.matchMedia('(prefers-color-scheme: dark)').matches; }
-  themeBtn.addEventListener('click', function(){
+  document.getElementById('themeBtn').addEventListener('click', function(){
     var t = root.getAttribute('data-theme');
     var dark = t === 'dark' || (t === 'auto' && systemDark());
     root.setAttribute('data-theme', dark ? 'light' : 'dark');
   });
+  // Language toggle AR ⇄ EN
   var langBtn = document.getElementById('langBtn');
   var lang = 'ar';
   function setLang(next){
