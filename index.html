@@ -265,7 +265,10 @@ footer{padding:56px 0 34px;text-align:center;color:var(--w55);font-size:14px;pos
 
 <!-- ================= TOP BAR — separate pills, Lube icons ================= -->
 <header class="topbar" id="topbar">
-  <a class="pill logo" href="#home" data-page="home">عبود</a>
+  <a class="pill" href="#home" data-page="home" aria-label="الرئيسية">
+    <svg viewBox="0 0 24 24"><path d="M12 3.8 4.5 10.3v9.2a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-9.2Z"/></svg>
+    <span class="tip">الرئيسية</span>
+  </a>
   <a class="pill" href="#apps" data-page="apps" aria-label="تطبيقاتي">
     <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="m9 14.5 3-3 3 3"/></svg>
     <span class="tip">تطبيقاتي</span>
@@ -281,10 +284,6 @@ footer{padding:56px 0 34px;text-align:center;color:var(--w55);font-size:14px;pos
   <a class="pill" href="#proxy" data-page="proxy" aria-label="البروكسي">
     <svg viewBox="0 0 24 24"><path d="M21 4 3.8 10.6l6.4 2.3 2 6.1 3-4.4 4.9 3.9Z"/></svg>
     <span class="tip">البروكسي</span>
-  </a>
-  <a class="pill cta" href="#contact" data-page="contact" aria-label="تواصل">
-    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>
-    <span class="tip">تواصل</span>
   </a>
 </header>
 
@@ -419,20 +418,6 @@ footer{padding:56px 0 34px;text-align:center;color:var(--w55);font-size:14px;pos
   </div>
 </div>
 
-<!-- ================= PAGE: CONTACT ================= -->
-<div class="page" id="page-contact">
-  <div class="wrap">
-    <div class="contact-card glass">
-      <h2>تواصل وياي</h2>
-      <p>أسرع طريقة للوصول إليّ — قناتي على تيليجرام.</p>
-      <a class="btn-w" href="https://t.me/ipafilesfor" target="_blank" rel="noopener">
-        <svg class="ic dark" viewBox="0 0 24 24"><path d="M21 4 3.8 10.6l6.4 2.3 2 6.1 3-4.4 4.9 3.9Z"/></svg>
-        تيليجرام
-      </a>
-    </div>
-  </div>
-</div>
-
 <footer>© 2026 عبود — جميع الحقوق محفوظة</footer>
 
 <div class="toast" id="toast">تم النسخ</div>
@@ -477,7 +462,7 @@ function toast(msg){
 }
 
 /* ---------- router: كل صفحة وحدها ---------- */
-var PAGES = ['home','apps','accounts','sign','proxy','contact'];
+var PAGES = ['home','apps','accounts','sign','proxy'];
 function route(){
   var h = (location.hash || '#home').replace('#','');
   if(PAGES.indexOf(h) < 0) h = 'home';
