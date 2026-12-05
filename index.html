@@ -18,7 +18,12 @@
   --glass-shd:inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -1px 0 rgba(255,255,255,0.08), 0 24px 60px rgba(0,0,0,0.55);
   --w100:rgba(255,255,255,1); --w80:rgba(255,255,255,.8); --w55:rgba(255,255,255,.55);
 }
-html{scroll-behavior:smooth;background:#050505}
+html{scroll-behavior:smooth;background-color:#050505;
+  background-image:
+    radial-gradient(130% 55% at 50% 0%, rgba(255,255,255,.10), rgba(255,255,255,0) 60%),
+    radial-gradient(130% 45% at 50% 100%, rgba(255,255,255,.08), rgba(255,255,255,0) 60%);
+  background-repeat:no-repeat;
+}
 body{
   font-family:'Tajawal', system-ui, sans-serif;
   background:#050505; color:var(--w100);
@@ -31,7 +36,7 @@ button{font-family:inherit;cursor:pointer}
 
 /* drifting glow circles */
 .glow{position:fixed;border-radius:50%;pointer-events:none;z-index:0;will-change:transform}
-.glow.g1{width:820px;height:820px;background:radial-gradient(circle, rgba(255,255,255,.20) 0%, rgba(255,255,255,.06) 42%, rgba(255,255,255,0) 68%);top:-300px;inset-inline-start:-240px;animation:drift1 26s ease-in-out infinite alternate}
+.glow.g1{width:820px;height:820px;background:radial-gradient(circle, rgba(255,255,255,.13) 0%, rgba(255,255,255,.04) 42%, rgba(255,255,255,0) 68%);top:-260px;inset-inline-start:-240px;animation:drift1 26s ease-in-out infinite alternate}
 .glow.g2{width:700px;height:700px;background:radial-gradient(circle, rgba(255,255,255,.14) 0%, rgba(255,255,255,.04) 42%, rgba(255,255,255,0) 68%);top:26%;inset-inline-end:-300px;animation:drift2 32s ease-in-out infinite alternate}
 .glow.g3{width:900px;height:900px;background:radial-gradient(circle, rgba(255,255,255,.24) 0%, rgba(255,255,255,.07) 42%, rgba(255,255,255,0) 68%);bottom:-380px;inset-inline-start:16%;animation:drift3 38s ease-in-out infinite alternate}
 @keyframes drift1{from{transform:translate(0,0)}to{transform:translate(120px,70px)}}
