@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <script>try{var _t=localStorage.getItem('abd-theme');if(_t)document.documentElement.dataset.theme=_t;var _l=localStorage.getItem('abd-lang');if(_l){document.documentElement.lang=_l;document.documentElement.dir=(_l==='ar'?'rtl':'ltr');}}catch(e){}</script>
+<script src="./sign-engine/vendor/jszip.min.js"></script>
 <script type="importmap">{"imports":{"jszip":"./sign-engine/vendor/jszip-shim.js"}}</script>
 <style>
 /* ================= عالم عبدالباسط خضير — Monochrome Liquid Glass · صفحات منفصلة ================= */
@@ -297,12 +298,12 @@ img{user-select:none}
 }
 
 /* ================= Home controls: theme + language ================= */
-.home-controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
-.seg{display:inline-flex;gap:4px;padding:4px;border-radius:99px}
+.home-controls{display:flex;gap:12px;justify-content:center;margin-top:26px;width:100%}
+.seg{display:flex;gap:4px;padding:4px;border-radius:99px;flex:1;max-width:264px}
 .seg button{
-  border:none;background:transparent;color:var(--w80);
-  font-family:inherit;font-weight:800;font-size:14px;
-  padding:9px 20px;border-radius:99px;min-height:44px;cursor:pointer;
+  flex:1;border:none;background:transparent;color:var(--w80);
+  font-family:inherit;font-weight:800;font-size:14px;text-align:center;
+  padding:9px 0;border-radius:99px;min-height:44px;cursor:pointer;
   transition:background .2s ease,color .2s ease;
 }
 .seg button.on{background:#fff;color:#000}
@@ -393,10 +394,6 @@ html[data-theme="light"] .dotst{background:#0b0b0c;box-shadow:0 0 0 4px rgba(0,0
           <button type="button" data-lang-set="ar">عربي</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-      </div>
-      <div class="cta-row">
-        <a class="btn-w" href="#apps" data-tr>ادخل المتجر</a>
-        <a class="btn-g" href="#apps" data-tr>تطبيقاتي</a>
       </div>
       <div class="hero-stage">
         <div class="float-card glass app">
@@ -506,6 +503,7 @@ html[data-theme="light"] .dotst{background:#0b0b0c;box-shadow:0 0 0 4px rgba(0,0
       <div class="progress" id="signProgress"><i></i></div>
       <div class="sign-status" id="signStatus"></div>
       <a class="btn-w signed-dl" id="signedDl" href="#" download></a>
+      <button class="btn-w signed-dl" id="installBtn" type="button" style="display:none"></button>
     </div>
   </div>
 </div>
@@ -588,7 +586,12 @@ var STR_EN = {
 'جارٍ التوقيع…':'Signing\u2026',
 'اكتمل التوقيع':'Signing complete',
 'تحميل التطبيق الموقّع':'Download Signed App',
-'فشل التوقيع':'Signing failed'
+'فشل التوقيع':'Signing failed',
+'تثبيت التطبيق':'Install App',
+'جارٍ تجهيز التثبيت…':'Preparing installation\u2026',
+'جارٍ رفع التطبيق…':'Uploading the app\u2026',
+'رابط التثبيت مؤقت — صالح ٢٤ ساعة':'The install link is temporary \u2014 valid for 24 hours',
+'تعذّر تجهيز التثبيت':'Could not prepare the installation'
 };
 function t(s){ return (LANG === 'en' && STR_EN[s]) ? STR_EN[s] : s; }
 function aDesc(a){ return (LANG === 'en' && a.descEn) ? a.descEn : a.desc; }
@@ -790,6 +793,7 @@ $('#signBtn').addEventListener('click', function(){
     var data = result && result.data ? result.data : result;
     fill.style.width = '100%';
     $('#step4').classList.add('done');
+    window.__signedBytes = data;
     var blob = new Blob([data], { type: 'application/octet-stream' });
     if(signedUrl) URL.revokeObjectURL(signedUrl);
     signedUrl = URL.createObjectURL(blob);
@@ -798,11 +802,78 @@ $('#signBtn').addEventListener('click', function(){
     dl.setAttribute('download', ipaFile.files[0].name.replace(/\.ipa$/i, '') + '-signed.ipa');
     dl.textContent = t('تحميل التطبيق الموقّع');
     dl.style.display = 'block';
+    var ib = $('#installBtn');
+    ib.textContent = t('تثبيت التطبيق');
+    ib.style.display = 'block';
     st.textContent = t('اكتمل التوقيع');
     btn.disabled = false; btn.style.opacity = '';
   }).catch(function(err){
     fill.style.width = '0';
     st.textContent = t('فشل التوقيع') + ': ' + String(err && err.message ? err.message : err).slice(0, 140);
+    btn.disabled = false; btn.style.opacity = '';
+  });
+});
+
+
+/* ---------- OTA install (temporary 24h hosting) ---------- */
+function plistVal(xml, key){
+  var m = xml.match(new RegExp('<key>' + key + '</key>\\s*<string>([^<]*)</string>'));
+  return m ? m[1] : '';
+}
+function uploadTemp(blob, filename){
+  var fd = new FormData();
+  fd.append('reqtype', 'fileupload');
+  fd.append('time', '24h');
+  fd.append('fileToUpload', blob, filename);
+  return fetch('https://litterbox.catbox.moe/resources/internals/api.php', { method: 'POST', body: fd })
+    .then(function(r){ return r.text(); })
+    .then(function(txt){
+      var url = txt.trim();
+      if(url.indexOf('https://') !== 0) throw new Error(url.slice(0, 80));
+      return url;
+    });
+}
+$('#installBtn').addEventListener('click', function(){
+  var st = $('#signStatus');
+  var data = window.__signedBytes;
+  if(!data){ return; }
+  var btn = this;
+  btn.disabled = true; btn.style.opacity = '.55';
+  st.textContent = t('جارٍ تجهيز التثبيت…');
+  var meta = { bundleId: '', version: '1.0', title: 'App' };
+  JSZip.loadAsync(data).then(function(zip){
+    var appPath = null;
+    zip.forEach(function(rel){ if(/^Payload\/[^/]+\.app\/Info\.plist$/.test(rel)) appPath = rel; });
+    if(!appPath) throw new Error('Info.plist');
+    return zip.file(appPath).async('string').then(function(xml){
+      meta.bundleId = plistVal(xml, 'CFBundleIdentifier');
+      meta.version = plistVal(xml, 'CFBundleShortVersionString') || '1.0';
+      meta.title = plistVal(xml, 'CFBundleDisplayName') || plistVal(xml, 'CFBundleName') || 'App';
+    });
+  }).then(function(){
+    st.textContent = t('جارٍ رفع التطبيق…');
+    var ipaBlob = new Blob([data], { type: 'application/octet-stream' });
+    return uploadTemp(ipaBlob, 'app.ipa');
+  }).then(function(ipaUrl){
+    var esc = function(s){ return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    var manifest = '<?xml version="1.0" encoding="UTF-8"?>\n'
+      + '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+      + '<plist version="1.0"><dict><key>items</key><array><dict>'
+      + '<key>assets</key><array><dict><key>kind</key><string>software-package</string>'
+      + '<key>url</key><string>' + esc(ipaUrl) + '</string></dict></array>'
+      + '<key>metadata</key><dict>'
+      + '<key>bundle-identifier</key><string>' + esc(meta.bundleId) + '</string>'
+      + '<key>bundle-version</key><string>' + esc(meta.version) + '</string>'
+      + '<key>kind</key><string>software</string>'
+      + '<key>title</key><string>' + esc(meta.title) + '</string>'
+      + '</dict></dict></array></dict></plist>';
+    return uploadTemp(new Blob([manifest], { type: 'text/xml' }), 'manifest.plist');
+  }).then(function(manifestUrl){
+    st.textContent = t('رابط التثبيت مؤقت — صالح ٢٤ ساعة');
+    btn.disabled = false; btn.style.opacity = '';
+    location.href = 'itms-services://?action=download-manifest&url=' + encodeURIComponent(manifestUrl);
+  }).catch(function(err){
+    st.textContent = t('تعذّر تجهيز التثبيت') + ': ' + String(err && err.message ? err.message : err).slice(0, 120);
     btn.disabled = false; btn.style.opacity = '';
   });
 });
