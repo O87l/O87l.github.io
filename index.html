@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,22 +9,28 @@
 <style>
 /* ================= ABD HUB — cinematic black/navy, electric blue + purple ================= */
 :root{
-  --bg:#04060f; --bg-2:#070b1d; --navy:#0a1130;
-  --blue:#0a84ff; --blue-2:#2997ff; --purple:#bf5af2; --purple-2:#8944ab;
-  --grad:linear-gradient(120deg, var(--blue-2), var(--purple));
-  --ink:#f4f7ff; --ink-2:rgba(226,234,255,.68); --ink-3:rgba(226,234,255,.42);
-  --line:rgba(150,175,255,.14); --line-2:rgba(150,175,255,.26);
-  --glass:rgba(140,170,255,.07); --glass-2:rgba(140,170,255,.12);
-  --card:#0a0f24;
+  --bg:#ffffff; --bg-2:#ffffff; --navy:#eef1f8;
+  --blue:#0a84ff; --blue-2:#0071e3; --purple:#bf5af2; --purple-2:#8944ab;
+  --grad:linear-gradient(120deg, var(--blue), var(--purple));
+  --ink:#0b0e1a; --ink-2:rgba(11,14,26,.66); --ink-3:rgba(11,14,26,.42);
+  --line:rgba(15,25,60,.12); --line-2:rgba(15,25,60,.24);
+  --glass:rgba(120,150,255,.07); --glass-2:rgba(120,150,255,.13);
+  --card:#ffffff;
+  --bar-bg:linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.22) 40%, rgba(255,255,255,.10) 62%, rgba(255,255,255,.38));
+  --bar-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(255,255,255,.35), inset 1px 0 0 rgba(255,255,255,.4), 0 18px 44px rgba(15,25,80,.20);
   --ease:cubic-bezier(.2,.8,.2,1); --ease-enter:cubic-bezier(.22,1,.36,1);
   --r-lg:22px; --r-md:16px;
 }
-html[data-theme="light"]{
-  --bg:#f2f4fb; --bg-2:#e8ecf9; --navy:#dfe6fb;
-  --ink:#0a0f24; --ink-2:rgba(10,17,44,.68); --ink-3:rgba(10,17,44,.45);
-  --line:rgba(40,70,180,.14); --line-2:rgba(40,70,180,.26);
-  --glass:rgba(60,100,255,.06); --glass-2:rgba(60,100,255,.10);
-  --card:#ffffff;
+html[data-theme="dark"]{
+  --bg:#000000; --bg-2:#000000; --navy:#0a1130;
+  --blue:#0a84ff; --blue-2:#2997ff; --purple:#bf5af2; --purple-2:#8944ab;
+  --grad:linear-gradient(120deg, var(--blue-2), var(--purple));
+  --ink:#f4f7ff; --ink-2:rgba(226,234,255,.68); --ink-3:rgba(226,234,255,.42);
+  --line:rgba(150,175,255,.16); --line-2:rgba(150,175,255,.30);
+  --glass:rgba(140,170,255,.08); --glass-2:rgba(140,170,255,.14);
+  --card:#0a0f24;
+  --bar-bg:linear-gradient(135deg, rgba(255,255,255,.20), rgba(255,255,255,.07) 40%, rgba(255,255,255,.02) 62%, rgba(255,255,255,.13));
+  --bar-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.14), inset 1px 0 0 rgba(255,255,255,.22), 0 18px 44px rgba(0,0,0,.55);
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -35,12 +41,15 @@ body{
   min-height:100vh;
   transition:background .3s var(--ease), color .3s var(--ease);
 }
-/* cinematic atmosphere: navy depth + blue/purple lighting + fine grid */
+/* atmosphere: pure white / pure black, with a whisper of blue-purple light */
 .atmo{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
-  radial-gradient(900px 480px at 85% -10%, rgba(137,68,171,.28), transparent 60%),
-  radial-gradient(1000px 560px at 8% -12%, rgba(10,132,255,.30), transparent 62%),
-  radial-gradient(700px 500px at 50% 115%, rgba(41,151,255,.12), transparent 60%),
-  linear-gradient(180deg, var(--bg-2), var(--bg) 60%)}
+  radial-gradient(900px 480px at 85% -10%, rgba(137,68,171,.10), transparent 60%),
+  radial-gradient(1000px 560px at 8% -12%, rgba(10,132,255,.12), transparent 62%),
+  var(--bg)}
+html[data-theme="dark"] .atmo{background:
+  radial-gradient(900px 480px at 85% -10%, rgba(137,68,171,.22), transparent 60%),
+  radial-gradient(1000px 560px at 8% -12%, rgba(10,132,255,.24), transparent 62%),
+  var(--bg)}
 .atmo i{position:absolute;inset:0;background-image:linear-gradient(rgba(140,170,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(140,170,255,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 62% at 50% 0%, #000 25%, transparent 75%);-webkit-mask-image:radial-gradient(ellipse 90% 62% at 50% 0%, #000 25%, transparent 75%)}
 a{color:var(--blue-2);text-decoration:none}
 button{font-family:inherit}
@@ -84,9 +93,33 @@ button{font-family:inherit}
 .chipbtn:hover{transform:scale(1.07)} .chipbtn:hover::before{opacity:1}
 .chipbtn:active{transform:scale(.92)}
 
-/* ================= Header ================= */
-header.top{position:sticky;top:0;z-index:80;background:color-mix(in srgb, var(--bg) 72%, transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-bottom:1px solid var(--line)}
-header.top .wrap{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:8px;padding-bottom:8px}
+/* ================= Floating Liquid Glass bar (stays on screen) ================= */
+body{padding-top:96px}
+header.top{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100;width:min(860px, calc(100% - 20px))}
+html[dir="rtl"] header.top{left:auto;right:50%;transform:translateX(50%)}
+.bar{
+  --mx:50%; --my:50%;
+  position:relative; display:flex; align-items:center; gap:4px;
+  border-radius:9999px; border:1px solid rgba(255,255,255,.45);
+  background:var(--bar-bg);
+  -webkit-backdrop-filter:blur(22px) saturate(2); backdrop-filter:blur(22px) saturate(2);
+  box-shadow:var(--bar-shadow);
+  padding:7px; overflow:hidden; isolation:isolate;
+}
+.bar::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(300px circle at var(--mx) var(--my), rgba(255,255,255,.5), rgba(255,255,255,.1) 45%, transparent 70%);opacity:0;transition:opacity .12s var(--ease);pointer-events:none}
+.bar:hover::before{opacity:1}
+.bar::after{content:"";position:absolute;left:4%;right:4%;top:1px;height:46%;border-radius:9999px;z-index:-1;background:linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0));pointer-events:none}
+.bar nav{display:flex;gap:2px;flex:1;justify-content:space-between}
+.bar nav a{
+  flex:1; text-align:center; color:var(--ink-2); font-size:14.5px; font-weight:700;
+  padding:10px 6px; border-radius:9999px; white-space:nowrap;
+  transition:background .15s var(--ease), color .15s var(--ease), transform .15s var(--ease);
+}
+.bar nav a:hover{color:var(--ink);text-decoration:none}
+.bar nav a:active{transform:scale(.96)}
+.bar nav a.on{color:#fff;background:linear-gradient(120deg,#0a84ff,#8a4dff);box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 8px 22px rgba(110,80,255,.4)}
+.bar .tools{display:flex;gap:6px;align-items:center;padding-inline-start:4px}
+@media(max-width:560px){ .bar nav a{font-size:13px;padding:9px 2px} body{padding-top:88px} }
 .logo{display:flex;align-items:center;gap:11px;color:var(--ink)}
 .logo:hover{text-decoration:none}
 .logo .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#0a84ff,#bf5af2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#fff;box-shadow:0 8px 22px rgba(110,80,255,.45), inset 0 1px 0 rgba(255,255,255,.5)}
@@ -214,6 +247,44 @@ footer{border-top:1px solid var(--line);margin-top:30px}
 footer .wrap{padding:36px 24px;text-align:center}
 footer .copy{color:var(--ink-3);font-size:12px;margin-top:14px}
 
+/* signer + proxy + social pages */
+.signer{padding:28px;max-width:820px}
+.flabel{display:block;font-size:14px;font-weight:700;margin-bottom:9px}
+.flabel .req{color:#ff7a59}
+.flabel small{display:block;color:var(--ink-3);font-weight:400;font-size:12.5px;margin-top:2px}
+.fgroup{margin-bottom:18px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.frow{grid-template-columns:1fr}}
+.zone{border:1.5px dashed var(--line-2);border-radius:14px;background:var(--glass);padding:22px;text-align:center;transition:border-color .15s var(--ease)}
+.zone:hover{border-color:var(--blue)}
+.zone .ic{font-size:25px;margin-bottom:5px}
+.zone .tx{font-weight:700;font-size:15px}
+.zone .tx span{color:var(--blue-2)}
+.zone .fn{color:var(--ink-3);font-size:12px;margin-top:3px;direction:ltr}
+.toggle{display:flex;gap:12px;align-items:flex-start;background:var(--glass-2);border:1px solid var(--line);border-radius:14px;padding:15px 17px}
+.toggle .dot{flex:none;width:20px;height:20px;border-radius:50%;background:var(--grad);margin-top:3px;position:relative}
+.toggle .dot::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff}
+.toggle .tt{font-weight:700;font-size:14.5px}
+.toggle .tc{color:var(--ink-2);font-size:13.5px;line-height:1.6}
+.privacy{color:var(--ink-3);font-size:12.5px;text-align:center;margin-top:14px}
+.privacy b{color:var(--ink)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+@media(max-width:860px){.flow{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.flow{grid-template-columns:1fr}}
+.fstep{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:20px}
+.fstep .n{font-size:12px;font-weight:800;letter-spacing:1.4px;color:var(--blue-2);margin-bottom:10px}
+.fstep h3{font-size:16px;margin-bottom:5px}
+.fstep p{font-size:13.5px;color:var(--ink-2);line-height:1.6}
+.plain{max-width:640px;color:var(--ink-2);padding-inline-start:20px;line-height:1.95;margin-top:10px}
+.plain b{color:var(--ink)}
+.social-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:24px}
+@media(max-width:640px){.social-grid{grid-template-columns:1fr}}
+.social-card{display:flex;gap:15px;align-items:center;padding:20px;border-radius:var(--r-lg);background:var(--glass);border:1px solid var(--line);transition:transform .15s var(--ease), border-color .15s var(--ease)}
+.social-card:hover{transform:translateY(-2px);border-color:rgba(125,90,255,.5);text-decoration:none}
+.social-card .ic{width:52px;height:52px;border-radius:15px;flex:none;display:flex;align-items:center;justify-content:center;font-size:25px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.social-card b{display:block;font-size:16.5px;color:var(--ink)}
+.social-card span{font-size:13px;color:var(--ink-3);direction:ltr;unicode-bidi:embed}
+
 /* entrance */
 @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 .enter{opacity:0;animation:riseIn .7s var(--ease-enter) forwards}
@@ -227,19 +298,14 @@ footer .copy{color:var(--ink-3);font-size:12px;margin-top:14px}
 <div class="atmo"><i></i></div>
 
 <header class="top">
-  <div class="wrap">
-    <a class="logo" href="#/">
-      <span class="mark">A</span>
-      <span class="word">ABD HUB<small>ABD TECH</small></span>
-    </a>
-    <nav class="main" id="mainNav"></nav>
-    <div class="top-actions">
+  <div class="bar" id="glassBar">
+    <nav id="barNav"></nav>
+    <div class="tools">
       <button class="chipbtn" id="langBtn" type="button" title="Language">EN</button>
       <button class="chipbtn" id="themeBtn" type="button" title="Theme">◐</button>
       <span id="accountSlot"></span>
     </div>
   </div>
-  <nav class="mobile" id="mobileNav"></nav>
 </header>
 
 <main id="app"></main>
@@ -261,6 +327,11 @@ var TG = 'https://t.me/ipafilesfor';
 var I18N = {
   ar: {
     home:'الرئيسية', store:'متجر التطبيقات', projects:'مشاريعي', library:'مكتبتي', accounts:'حسابي', about:'من أنا', admin:'لوحة التحكم',
+    navAccounts:'حساباتي', navApps:'تطبيقاتي', navSign:'توقيع', navProxy:'بروكسي',
+    signTitle:'وقّع تطبيقاتك من جهازك نفسه', signSub:'توقيع IPA بشهادتك الخاصة عبر تطبيق Lube — على الآيفون مباشرة، بدون كمبيوتر.',
+    proxyTitle:'بروكسي MTProto خاص', proxySub:'على سيرفري الخاص في أمستردام — سريع ومستقر وبدون إعلانات. مجاني للجميع، وأي شخص يقدر ينشره لمستخدميه.',
+    proxyActivate:'⚡ تفعيل البروكسي', proxyManual:'الإعداد اليدوي', proxyServer:'السيرفر', proxyPort:'المنفذ', proxySecret:'المفتاح',
+    socialTitle:'حساباتي', socialSub:'كل حسابات ABD Tech الرسمية في مكان واحد.', platformAccount:'حسابك في المنصة',
     heroTitle:'عالمك التقني<br>في <span class="grad-text">مكان واحد</span>',
     heroSub:'منصة ABD HUB — نظام ABD Tech الشخصي: تطبيقات iOS أصلية، ملفات IPA، ومشاريع مطوّرة بشغف من العراق إلى العالم.',
     explore:'استكشف الآن', myProjects:'مشاريعي',
@@ -298,6 +369,11 @@ var I18N = {
   },
   en: {
     home:'Home', store:'App Store', projects:'My Projects', library:'My Library', accounts:'Account', about:'About Me', admin:'Admin',
+    navAccounts:'My Accounts', navApps:'My Apps', navSign:'Signing', navProxy:'Proxy',
+    signTitle:'Sign your apps, right on your device', signSub:'IPA signing with your own certificate through Lube — right on iPhone, no computer needed.',
+    proxyTitle:'A private MTProto proxy', proxySub:'On my own server in Amsterdam — fast, stable and ad-free. Free for everyone, and anyone may share it with their users.',
+    proxyActivate:'⚡ Activate the proxy', proxyManual:'Manual setup', proxyServer:'Server', proxyPort:'Port', proxySecret:'Secret',
+    socialTitle:'My Accounts', socialSub:'All official ABD Tech accounts in one place.', platformAccount:'Your platform account',
     heroTitle:'Your tech world,<br><span class="grad-text">in one place</span>',
     heroSub:'ABD HUB — the personal ABD Tech ecosystem: original iOS apps, IPA files, and projects built with passion, from Iraq to the world.',
     explore:'Explore now', myProjects:'My Projects',
@@ -410,9 +486,16 @@ function navHTML(){
   if(isAdmin()) out += '<a href="#/admin"'+(cur==='/admin'?' class="on"':'')+'>'+t('admin')+'</a>';
   return out;
 }
+var BAR = [ ['/social','navAccounts'], ['/apps','navApps'], ['/sign','navSign'], ['/proxy','navProxy'] ];
+function barHTML(){
+  var r = currentRoute(); var cur = '/' + (r[0]||'');
+  return BAR.map(function(n){
+    var on = n[0]===cur ? ' class="on"' : '';
+    return '<a href="#'+n[0]+'"'+on+'>'+t(n[1])+'</a>';
+  }).join('');
+}
 function renderChrome(){
-  document.getElementById('mainNav').innerHTML = navHTML();
-  document.getElementById('mobileNav').innerHTML = navHTML();
+  document.getElementById('barNav').innerHTML = barHTML();
   var u = me(); var slot = document.getElementById('accountSlot');
   if(u) slot.innerHTML = '<span class="avatar-dot" onclick="location.hash=\'#/account\'" title="'+esc(u.name)+'">'+esc(u.name.trim().charAt(0).toUpperCase())+'</span>';
   else slot.innerHTML = '<a class="btn primary small" href="#/account">'+t('login')+'</a>';
@@ -697,6 +780,73 @@ function adminSave(){
   lsSet('apps', state.apps); adminEditId=null; toast(t('savedOk')); render();
 }
 
+/* ==================== bar pages: sign / proxy / social ==================== */
+function viewSign(){
+  var zone = function(ic, tx, ext, fn){ return '<div class="zone"><div class="ic">'+ic+'</div><div class="tx">'+tx+' <span>'+ext+'</span></div><div class="fn">'+fn+'</div></div>'; };
+  var steps = [
+    ['01', state.lang==='ar'?'استورد الشهادة':'Import certificate', state.lang==='ar'?'أضف ملف الـ <code>.p12</code> وملف الـ <code>.mobileprovision</code> إلى Lube.':'Add the <code>.p12</code> file and the <code>.mobileprovision</code> file to Lube.'],
+    ['02', state.lang==='ar'?'استورد التطبيق':'Import app', state.lang==='ar'?'اختر ملف الـ <code>.ipa</code> اللي تريد توقّعه.':'Choose the <code>.ipa</code> file you want to sign.'],
+    ['03', state.lang==='ar'?'وقّع':'Sign', state.lang==='ar'?'اضغط زر التوقيع وانتظر اكتمال العملية.':'Tap the sign button and wait for it to finish.'],
+    ['04', state.lang==='ar'?'ثبّت':'Install', state.lang==='ar'?'ثبّت النسخة الموقعة على جهازك مباشرة من داخل التطبيق.':'Install the signed build on your device right from inside the app.']
+  ].map(function(s){ return '<div class="fstep"><div class="n">'+s[0]+'</div><h3>'+s[1]+'</h3><p>'+s[2]+'</p></div>'; }).join('');
+  return '<section class="band"><div class="wrap">'
+    + '<div class="kick">Lube</div><h2>'+t('signTitle')+'</h2><p class="sub">'+t('signSub')+'</p>'
+    + '<div class="panel signer" style="margin-top:30px">'
+    + '<div class="fgroup"><span class="flabel">'+(state.lang==='ar'?'ملف التطبيق':'App file')+' <span class="req">*</span><small>'+(state.lang==='ar'?'التطبيق اللي تريد توقّعه':'The app you want to sign')+'</small></span>'
+    + zone('📦', state.lang==='ar'?'ملف التطبيق':'App file', '.ipa', 'app.ipa') + '</div>'
+    + '<div class="frow">'
+    + '<div class="fgroup"><span class="flabel">'+(state.lang==='ar'?'الشهادة':'Certificate')+' <span class="req">*</span><small>'+(state.lang==='ar'?'شهادتك الخاصة وكلمة سرها إن وجدت':'Your certificate and its password, if any')+'</small></span>'
+    + zone('🔑', state.lang==='ar'?'ملف الشهادة':'Certificate file', '.p12', 'certificate.p12') + '</div>'
+    + '<div class="fgroup"><span class="flabel">'+(state.lang==='ar'?'ملف التعريف':'Provisioning profile')+' <span class="req">*</span><small>'+(state.lang==='ar'?'الصادر مع نفس الشهادة':'Issued with the same certificate')+'</small></span>'
+    + zone('📄', state.lang==='ar'?'ملف التعريف':'Profile file', '.mobileprovision', 'profile.mobileprovision') + '</div>'
+    + '</div>'
+    + '<div class="fgroup"><div class="toggle"><span class="dot"></span><div><div class="tt">'+(state.lang==='ar'?'التوقيع يتم على جهازك':'Signing happens on your device')+'</div><div class="tc">'+(state.lang==='ar'?'ملفات شهادتك ما تُرفع لأي سيرفر ولا تغادر الآيفون أبداً.':'Your certificate files are never uploaded to any server and never leave your iPhone.')+'</div></div></div></div>'
+    + '<a class="btn primary block" href="'+TG+'">'+(state.lang==='ar'?'البدء بالتوقيع مع Lube':'Start signing with Lube')+'</a>'
+    + '<p class="privacy"><b>'+(state.lang==='ar'?'الخصوصية:':'Privacy:')+'</b> '+(state.lang==='ar'?'التوقيع كله يتم محلياً داخل التطبيق — شهادتك وملفاتك تبقى على جهازك.':'all signing is done locally inside the app — your certificate and files stay on your device.')+'</p>'
+    + '</div>'
+    + '<div class="flow">'+steps+'</div>'
+    + '<h3 style="margin:44px 0 4px">'+(state.lang==='ar'?'إذا فشل التوقيع أو التثبيت':'If signing or installing fails')+'</h3>'
+    + '<ul class="plain">'
+    + '<li>'+(state.lang==='ar'?'تأكد من كلمة سر الشهادة، ومن أن الـ <code>.mobileprovision</code> صادر مع نفس شهادة الـ <code>.p12</code>.':'Double-check the certificate password, and that the <code>.mobileprovision</code> was issued with the same certificate as the <code>.p12</code>.')+'</li>'
+    + '<li>'+(state.lang==='ar'?'إذا الشهادة منتهية أو ملغية، التوقيع ما يكتمل — تحتاج شهادة سارية.':'If the certificate is expired or revoked, signing won\u2019t complete — you need a valid certificate.')+'</li>'
+    + '<li>'+(state.lang==='ar'?'إذا التطبيق تثبّت بس ما يفتح، فعّل <b>وضع المطوّر</b>: الإعدادات ← الخصوصية والأمان ← وضع المطوّر.':'If the app installs but won\u2019t open, turn on <b>Developer Mode</b>: Settings → Privacy & Security → Developer Mode.')+'</li>'
+    + '</ul>'
+    + '</div></section>';
+}
+function viewProxy(){
+  return '<section class="band"><div class="wrap">'
+    + '<div class="kick">MTProto</div><h2>'+t('proxyTitle')+'</h2><p class="sub">'+t('proxySub')+'</p>'
+    + '<div style="margin-top:28px"><a class="btn primary" href="https://t.me/proxy?server=172.99.188.64&port=3576&secret=dda58f17fcf1ece7498b6479dc9f8a78ea">'+t('proxyActivate')+'</a></div>'
+    + '<h3 style="margin:40px 0 12px">'+t('proxyManual')+'</h3>'
+    + '<div class="kv">'
+    + '<div class="cell"><div class="k">'+t('proxyServer')+'</div><div class="v" dir="ltr">172.99.188.64</div></div>'
+    + '<div class="cell"><div class="k">'+t('proxyPort')+'</div><div class="v" dir="ltr">3576</div></div>'
+    + '<div class="cell" style="grid-column:1/-1"><div class="k">'+t('proxySecret')+'</div><div class="v" dir="ltr" style="word-break:break-all">dda58f17fcf1ece7498b6479dc9f8a78ea</div></div>'
+    + '</div>'
+    + '</div></section>';
+}
+function viewSocial(){
+  var cards = [
+    ['✈️','linear-gradient(135deg,#229ed9,#1d7fc4)','Telegram','@ipafilesfor','https://t.me/ipafilesfor'],
+    ['🎵','linear-gradient(135deg,#111,#444)','TikTok','@087.n','https://www.tiktok.com/@087.n'],
+    ['📸','linear-gradient(135deg,#feda75,#d62976 55%,#4f5bd5)','Instagram','@087.e','https://www.instagram.com/087.e'],
+    ['𝕏','linear-gradient(135deg,#000,#333)','X','@Anpkqt','https://x.com/Anpkqt'],
+    ['🐙','linear-gradient(135deg,#24292f,#57606a)','GitHub','@O87l','https://github.com/O87l']
+  ].map(function(c){ return '<a class="social-card" href="'+c[4]+'"><span class="ic" style="background:'+c[1]+'">'+c[0]+'</span><span><b>'+c[2]+'</b><span>'+c[3]+'</span></span></a>'; }).join('');
+  var u = me();
+  var acct = u
+    ? '<a class="btn primary" href="#/account">'+t('dashboard')+' — '+esc(u.name)+'</a>'
+    : '<a class="btn primary" href="#/account">'+t('login')+' / '+t('signup')+'</a>';
+  return '<section class="band"><div class="wrap">'
+    + '<div class="kick">'+t('navAccounts')+'</div><h2>'+t('socialTitle')+'</h2><p class="sub">'+t('socialSub')+'</p>'
+    + '<div class="social-grid">'+cards+'</div>'
+    + '<h3 style="margin:40px 0 12px">'+t('platformAccount')+'</h3>' + acct
+    + ' <a class="btn ghost" href="#/library">'+t('library')+'</a>'
+    + ' <a class="btn ghost" href="#/about">'+t('about')+'</a>'
+    + (isAdmin() ? ' <a class="btn ghost" href="#/admin">'+t('admin')+'</a>' : '')
+    + '</div></section>';
+}
+
 /* ==================== actions ==================== */
 function toggleFav(id){
   var i = state.favs.indexOf(id);
@@ -718,6 +868,10 @@ function render(){
   var app = document.getElementById('app');
   var html;
   if(r.length===0) html = viewHome();
+  else if(r[0]==='sign') html = viewSign();
+  else if(r[0]==='apps') html = viewStore();
+  else if(r[0]==='proxy') html = viewProxy();
+  else if(r[0]==='social') html = viewSocial();
   else if(r[0]==='store') html = viewStore();
   else if(r[0]==='app' && r[1]) html = viewApp(r[1]);
   else if(r[0]==='projects') html = viewProjects();
@@ -740,6 +894,7 @@ function bindGlow(el){
   });
 }
 document.querySelectorAll('.btn, .chipbtn').forEach(bindGlow);
+(function(){ var bar = document.getElementById('glassBar'); if(bar){ bar.addEventListener('pointermove', function(e){ var r = bar.getBoundingClientRect(); bar.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%'); bar.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%'); }); } })();
 document.getElementById('themeBtn').addEventListener('click', function(){
   var root = document.documentElement;
   root.setAttribute('data-theme', root.getAttribute('data-theme')==='dark' ? 'light' : 'dark');
