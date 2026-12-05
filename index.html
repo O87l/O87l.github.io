@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script>try{var _t=localStorage.getItem('abd-theme');if(_t)document.documentElement.dataset.theme=_t;var _l=localStorage.getItem('abd-lang');if(_l){document.documentElement.lang=_l;document.documentElement.dir=(_l==='ar'?'rtl':'ltr');}}catch(e){}</script>
+<script type="importmap">{"imports":{"jszip":"./sign-engine/vendor/jszip-shim.js"}}</script>
 <style>
 /* ================= عالم عبدالباسط خضير — Monochrome Liquid Glass · صفحات منفصلة ================= */
 *{margin:0;padding:0;box-sizing:border-box}
@@ -293,6 +295,58 @@ img{user-select:none}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
+
+/* ================= Home controls: theme + language ================= */
+.home-controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:99px}
+.seg button{
+  border:none;background:transparent;color:var(--w80);
+  font-family:inherit;font-weight:800;font-size:14px;
+  padding:9px 20px;border-radius:99px;min-height:44px;cursor:pointer;
+  transition:background .2s ease,color .2s ease;
+}
+.seg button.on{background:#fff;color:#000}
+.text-input{
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.25);
+  border-radius:14px;color:#fff;font-family:inherit;font-size:15px;font-weight:700;
+  padding:11px 16px;min-height:48px;width:min(240px,52vw);outline:none;
+}
+.text-input:focus{border-color:rgba(255,255,255,.55)}
+.signed-dl{display:none;width:100%;margin-top:4px}
+
+/* ================= Light theme ================= */
+html[data-theme="light"]{background:#f2f2f4}
+html[data-theme="light"] body{background:#f2f2f4;color:#0b0b0c}
+html[data-theme="light"]{
+  --glass-bg:linear-gradient(145deg, rgba(255,255,255,.78), rgba(255,255,255,.38));
+  --glass-brd:1px solid rgba(0,0,0,.10);
+  --glass-shd:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.10);
+  --w100:rgba(0,0,0,1); --w80:rgba(0,0,0,.78); --w55:rgba(0,0,0,.52);
+}
+html[data-theme="light"] .glow.g1{background:radial-gradient(circle, rgba(0,0,0,.07) 0%, rgba(0,0,0,.02) 42%, rgba(0,0,0,0) 68%)}
+html[data-theme="light"] .glow.g2{background:radial-gradient(circle, rgba(0,0,0,.05) 0%, rgba(0,0,0,.015) 42%, rgba(0,0,0,0) 68%)}
+html[data-theme="light"] .glow.g3{background:radial-gradient(circle, rgba(0,0,0,.08) 0%, rgba(0,0,0,.025) 42%, rgba(0,0,0,0) 68%)}
+html[data-theme="light"] svg.ic{stroke:#141416}
+html[data-theme="light"] .hero h1{background:linear-gradient(180deg,#0b0b0c,#6d6d72);-webkit-background-clip:text;background-clip:text}
+html[data-theme="light"] .btn-w{background:#0b0b0c;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+html[data-theme="light"] .btn-g{color:#0b0b0c}
+html[data-theme="light"] .pill{color:#0b0b0c}
+html[data-theme="light"] .pill svg{stroke:#141416;fill:none}
+html[data-theme="light"] .pill.on{background:#0b0b0c;border-color:rgba(0,0,0,.4)}
+html[data-theme="light"] .pill.on svg{stroke:#fff}
+html[data-theme="light"] .seg button.on{background:#0b0b0c;color:#fff}
+html[data-theme="light"] .pick-btn{background:#0b0b0c;color:#fff}
+html[data-theme="light"] .text-input{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.22);color:#0b0b0c}
+html[data-theme="light"] .drop{border-color:rgba(0,0,0,.3)}
+html[data-theme="light"] .switch .tr{background:rgba(0,0,0,.12);border-color:rgba(0,0,0,.22)}
+html[data-theme="light"] .switch input:checked + .tr{background:rgba(0,0,0,.85)}
+html[data-theme="light"] .switch input:checked + .tr::after{background:#fff;transform:translateX(-24px)}
+html[data-theme="light"] .m-row{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.10)}
+html[data-theme="light"] .m-copy{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.25);color:#0b0b0c}
+html[data-theme="light"] .acc-icons span{border-color:rgba(0,0,0,.22);background:rgba(0,0,0,.04)}
+html[data-theme="light"] .toast{background:#0b0b0c;color:#fff}
+html[data-theme="light"] .dotst{background:#0b0b0c;box-shadow:0 0 0 4px rgba(0,0,0,.08)}
+
 </style>
 </head>
 <body>
@@ -303,23 +357,23 @@ img{user-select:none}
 <header class="topbar" id="topbar">
   <a class="pill" href="#home" data-page="home" aria-label="الرئيسية">
     <svg viewBox="0 0 24 24"><path d="M12 3.8 4.5 10.3v9.2a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-9.2Z"/></svg>
-    <span class="tip">الرئيسية</span>
+    <span class="tip" data-tr>الرئيسية</span>
   </a>
   <a class="pill" href="#apps" data-page="apps" aria-label="تطبيقاتي">
     <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="m9 14.5 3-3 3 3"/></svg>
-    <span class="tip">تطبيقاتي</span>
+    <span class="tip" data-tr>تطبيقاتي</span>
   </a>
   <a class="pill" href="#accounts" data-page="accounts" aria-label="الحسابات">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M5 20c.9-3.6 3.6-5.4 7-5.4s6.1 1.8 7 5.4"/></svg>
-    <span class="tip">الحسابات</span>
+    <span class="tip" data-tr>الحسابات</span>
   </a>
   <a class="pill" href="#sign" data-page="sign" aria-label="التوقيع">
     <svg viewBox="0 0 24 24"><path d="m14.5 4.5 5 5L8 21H3v-5Z"/><path d="m12.5 6.5 5 5"/></svg>
-    <span class="tip">التوقيع</span>
+    <span class="tip" data-tr>التوقيع</span>
   </a>
   <a class="pill" href="#proxy" data-page="proxy" aria-label="البروكسي">
     <svg viewBox="0 0 24 24"><path d="M21 4 3.8 10.6l6.4 2.3 2 6.1 3-4.4 4.9 3.9Z"/></svg>
-    <span class="tip">البروكسي</span>
+    <span class="tip" data-tr>البروكسي</span>
   </a>
 </header>
 
@@ -327,24 +381,34 @@ img{user-select:none}
 <div class="page" id="page-home">
   <div class="wrap">
     <div class="hero">
-      <span class="badge glass">مطور iOS · عراقي</span>
-      <h1>كل أدواتك في مكان واحد</h1>
-      <p class="sub">تطبيقاتي وتوقيعي وبروكسيّي وحساباتي — مصممة بعناية، ومبنية على آيفونك.</p>
+      <span class="badge glass" data-tr>مطور iOS · عراقي</span>
+      <h1 data-tr>كل أدواتك في مكان واحد</h1>
+      <p class="sub" data-tr>تطبيقاتي وتوقيعي وبروكسيّي وحساباتي — مصممة بعناية، ومبنية على آيفونك.</p>
+      <div class="home-controls">
+        <div class="seg glass" id="themeSeg">
+          <button type="button" data-theme-set="light" data-tr>فاتح</button>
+          <button type="button" data-theme-set="dark" data-tr>داكن</button>
+        </div>
+        <div class="seg glass" id="langSeg">
+          <button type="button" data-lang-set="ar">عربي</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+      </div>
       <div class="cta-row">
-        <a class="btn-w" href="#apps">ادخل المتجر</a>
-        <a class="btn-g" href="#apps">تطبيقاتي</a>
+        <a class="btn-w" href="#apps" data-tr>ادخل المتجر</a>
+        <a class="btn-g" href="#apps" data-tr>تطبيقاتي</a>
       </div>
       <div class="hero-stage">
         <div class="float-card glass app">
           <div class="fc-top">
             <span class="app-icon" style="width:52px;height:52px;border-radius:15px"><img src="data:image/jpeg;base64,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" alt="Lube"></span>
-            <div><h4>Lube</h4><div class="fc-sub">موقّع تطبيقات IPA</div></div>
+            <div><h4>Lube</h4><div class="fc-sub" data-tr>موقّع تطبيقات IPA</div></div>
           </div>
-          <button class="mini-dl" onclick="location.hash='#apps'">تحميل</button>
+          <button class="mini-dl" data-tr onclick="location.hash='#apps'">تحميل</button>
         </div>
         <div class="float-card glass acc">
-          <h4>حساباتي</h4>
-          <div class="fc-sub">تابعني في كل مكان</div>
+          <h4 data-tr>حساباتي</h4>
+          <div class="fc-sub" data-tr>تابعني في كل مكان</div>
           <div class="acc-icons">
             <span><svg class="ic" viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4-4m-1 9.5c-3 0-5.5-2.2-5.5-5.5S9 6.5 12 6.5c.6 2.7 2.3 4.4 5 5-.1 3.4-2.2 6-5 6Z"/></svg></span>
             <span><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="#fff"/></svg></span>
@@ -354,19 +418,19 @@ img{user-select:none}
         </div>
       </div>
       <div class="tiles">
-        <a class="tile glass" href="#apps">
+        <a class="tile glass" data-tr href="#apps">
           <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
           تطبيقاتي
         </a>
-        <a class="tile glass" href="#accounts">
+        <a class="tile glass" data-tr href="#accounts">
           <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
           الحسابات
         </a>
-        <a class="tile glass" href="#sign">
+        <a class="tile glass" data-tr href="#sign">
           <svg class="ic" viewBox="0 0 24 24"><path d="m14.5 4.5 5 5L8 21H3v-5Z"/><path d="m12.5 6.5 5 5"/></svg>
           التوقيع
         </a>
-        <a class="tile glass" href="#proxy">
+        <a class="tile glass" data-tr href="#proxy">
           <svg class="ic" viewBox="0 0 24 24"><path d="M21 4 3.8 10.6l6.4 2.3 2 6.1 3-4.4 4.9 3.9Z"/></svg>
           البروكسي
         </a>
@@ -378,10 +442,10 @@ img{user-select:none}
 <!-- ================= PAGE: APPS ================= -->
 <div class="page" id="page-apps">
   <div class="wrap">
-    <div class="sec-head"><h2>تطبيقاتي</h2><p>تطبيقات من تطويري — حمّل ووقّع وثبّت على جهازك.</p></div>
+    <div class="sec-head"><h2 data-tr>تطبيقاتي</h2><p data-tr>تطبيقات من تطويري — حمّل ووقّع وثبّت على جهازك.</p></div>
     <div class="apps-grid" id="appsGrid"></div>
     <div class="changelog-bar glass" id="changelogBar">
-      <b>الإصدارات والتحديثات</b>
+      <b data-tr>الإصدارات والتحديثات</b>
       <svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
     </div>
     <div class="changelog-body" id="changelogBody"><div class="changelog-inner" id="changelogInner"></div></div>
@@ -391,7 +455,7 @@ img{user-select:none}
 <!-- ================= PAGE: ACCOUNTS ================= -->
 <div class="page" id="page-accounts">
   <div class="wrap">
-    <div class="sec-head"><h2>الحسابات</h2><p>حساباتي الرسمية — اضغط أي بطاقة لفتحها.</p></div>
+    <div class="sec-head"><h2 data-tr>الحسابات</h2><p data-tr>حساباتي الرسمية — اضغط أي بطاقة لفتحها.</p></div>
     <div class="wallet" id="wallet"></div>
   </div>
 </div>
@@ -399,40 +463,49 @@ img{user-select:none}
 <!-- ================= PAGE: SIGN ================= -->
 <div class="page" id="page-sign">
   <div class="wrap">
-    <div class="sec-head"><h2>توقيع IPA</h2><p>وقّع أي تطبيق بشهادتك الخاصة في أربع خطوات.</p></div>
+    <div class="sec-head"><h2 data-tr>توقيع IPA</h2><p data-tr>وقّع أي تطبيق بشهادتك الخاصة في أربع خطوات.</p></div>
     <div class="steps">
-      <div class="step done" id="step1"><div class="dot">1</div><span>رفع</span></div>
+      <div class="step done" id="step1"><div class="dot">1</div><span data-tr>رفع</span></div>
       <div class="step-line"></div>
-      <div class="step" id="step2"><div class="dot">2</div><span>شهادة</span></div>
+      <div class="step" id="step2"><div class="dot">2</div><span data-tr>شهادة</span></div>
       <div class="step-line"></div>
-      <div class="step" id="step3"><div class="dot">3</div><span>توقيع</span></div>
+      <div class="step" id="step3"><div class="dot">3</div><span data-tr>توقيع</span></div>
       <div class="step-line"></div>
-      <div class="step" id="step4"><div class="dot">4</div><span>تحميل</span></div>
+      <div class="step" id="step4"><div class="dot">4</div><span data-tr>تحميل</span></div>
     </div>
     <div class="drop" id="dropZone">
       <svg class="ic" viewBox="0 0 24 24"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"/></svg>
-      <b>اسحب ملف IPA هنا</b>
-      <span id="dropHint">أو اضغط للاختيار من ملفاتك</span>
+      <b data-tr>اسحب ملف IPA هنا</b>
+      <span id="dropHint" data-tr>أو اضغط للاختيار من ملفاتك</span>
       <input type="file" id="ipaFile" accept=".ipa" hidden>
     </div>
     <div class="sign-panel glass">
       <div class="pick-row">
-        <div class="pr-t"><b>شهادة التوقيع (.p12)</b><span id="p12Name">لم يتم اختيار الشهادة بعد</span></div>
-        <button class="pick-btn" id="p12Btn">اختيار</button>
+        <div class="pr-t"><b data-tr>ملف الشهادة</b><span id="p12Name" data-tr>لم يتم اختيار الشهادة بعد</span></div>
+        <button class="pick-btn" data-tr id="p12Btn">اختيار</button>
         <input type="file" id="p12File" accept=".p12" hidden>
       </div>
       <div class="pick-row">
-        <div class="pr-t"><b>ملف البروفايل (.mobileprovision)</b><span id="profName">لم يتم اختيار البروفايل بعد</span></div>
-        <button class="pick-btn" id="profBtn">اختيار</button>
+        <div class="pr-t"><b data-tr>ملف البروفايل</b><span id="profName" data-tr>لم يتم اختيار البروفايل بعد</span></div>
+        <button class="pick-btn" data-tr id="profBtn">اختيار</button>
         <input type="file" id="profFile" accept=".mobileprovision" hidden>
       </div>
       <div class="pick-row">
-        <div class="pr-t"><b>تغيير Bundle ID</b><span>استخدم معرف حزمة مخصص عند التوقيع</span></div>
+        <div class="pr-t"><b data-tr>كلمة مرور الشهادة</b><span data-tr>كلمة مرور ملف الشهادة (.p12)</span></div>
+        <input class="text-input" type="password" id="certPass" placeholder="••••••" autocomplete="off">
+      </div>
+      <div class="pick-row">
+        <div class="pr-t"><b data-tr>تغيير Bundle ID</b><span data-tr>استخدم معرف حزمة مخصص عند التوقيع</span></div>
         <label class="switch"><input type="checkbox" id="bundleToggle"><span class="tr"></span></label>
       </div>
-      <button class="btn-w" id="signBtn" style="width:100%;padding:17px">وقّع الآن</button>
+      <div class="pick-row" id="bundleRow" style="display:none">
+        <div class="pr-t"><b data-tr>Bundle ID الجديد</b><span data-tr>يُستخدم بدل معرف التطبيق الأصلي</span></div>
+        <input class="text-input" type="text" id="bundleIdInput" placeholder="com.example.app" dir="ltr" autocomplete="off">
+      </div>
+      <button class="btn-w" id="signBtn" style="width:100%;padding:17px" data-tr>وقّع الآن</button>
       <div class="progress" id="signProgress"><i></i></div>
       <div class="sign-status" id="signStatus"></div>
+      <a class="btn-w signed-dl" id="signedDl" href="#" download></a>
     </div>
   </div>
 </div>
@@ -440,32 +513,32 @@ img{user-select:none}
 <!-- ================= PAGE: PROXY ================= -->
 <div class="page" id="page-proxy">
   <div class="wrap">
-    <div class="sec-head"><h2>بروكسي تيليجرام</h2><p>بروكسي MTProto خاص — اتصال سريع ومستقر بدون إعلانات.</p></div>
+    <div class="sec-head"><h2 data-tr>بروكسي تيليجرام</h2><p data-tr>بروكسي MTProto خاص — اتصال سريع ومستقر بدون إعلانات.</p></div>
     <div class="proxy-stage">
       <div class="proxy-ring">
         <button class="proxy-btn" id="proxyMain" aria-label="اتصال">
           <svg class="ic" viewBox="0 0 24 24" style="stroke-width:1.3"><path d="M21 4 3.8 10.6l6.4 2.3 2 6.1 3-4.4 4.9 3.9Z"/></svg>
         </button>
       </div>
-      <div class="proxy-tap">اضغط للاتصال بتليجرام</div>
-      <div class="proxy-sub">يفتح تيليجرام ويفعّل أفضل بروكسي متاح</div>
+      <div class="proxy-tap" data-tr>اضغط للاتصال بتليجرام</div>
+      <div class="proxy-sub" data-tr>يفتح تيليجرام ويفعّل أفضل بروكسي متاح</div>
       <div class="stat-tiles">
-        <div class="stat glass"><div class="s-num" id="statPing">—</div><div class="s-lb">الاستجابة</div></div>
-        <div class="stat glass"><div class="s-num" id="statStatus">—</div><div class="s-lb">الحالة</div></div>
-        <div class="stat glass"><div class="s-num" id="statCount">—</div><div class="s-lb">عدد السيرفرات</div></div>
+        <div class="stat glass"><div class="s-num" id="statPing">—</div><div class="s-lb" data-tr>الاستجابة</div></div>
+        <div class="stat glass"><div class="s-num" id="statStatus">—</div><div class="s-lb" data-tr>الحالة</div></div>
+        <div class="stat glass"><div class="s-num" id="statCount">—</div><div class="s-lb" data-tr>عدد السيرفرات</div></div>
       </div>
       <div class="proxy-list" id="proxyList"></div>
       <div class="manual glass">
-        <h3>الإعداد اليدوي</h3>
-        <div class="m-row"><span class="m-k">السيرفر</span><span class="m-v">172.99.188.64</span><button class="m-copy" data-copy="172.99.188.64">نسخ</button></div>
-        <div class="m-row"><span class="m-k">المنفذ</span><span class="m-v">3576</span><button class="m-copy" data-copy="3576">نسخ</button></div>
-        <div class="m-row"><span class="m-k">المفتاح</span><span class="m-v">dda58f17fcf1ece7498b6479dc9f8a78ea</span><button class="m-copy" data-copy="dda58f17fcf1ece7498b6479dc9f8a78ea">نسخ</button></div>
+        <h3 data-tr>الإعداد اليدوي</h3>
+        <div class="m-row"><span class="m-k" data-tr>السيرفر</span><span class="m-v">172.99.188.64</span><button class="m-copy" data-tr data-copy="172.99.188.64">'+t('نسخ')+'</button></div>
+        <div class="m-row"><span class="m-k" data-tr>المنفذ</span><span class="m-v">3576</span><button class="m-copy" data-tr data-copy="3576">'+t('نسخ')+'</button></div>
+        <div class="m-row"><span class="m-k" data-tr>المفتاح</span><span class="m-v">dda58f17fcf1ece7498b6479dc9f8a78ea</span><button class="m-copy" data-tr data-copy="dda58f17fcf1ece7498b6479dc9f8a78ea">'+t('نسخ')+'</button></div>
       </div>
     </div>
   </div>
 </div>
 
-<footer>© 2026 عبدالباسط خضير — جميع الحقوق محفوظة</footer>
+<footer data-tr>© 2026 عبدالباسط خضير — جميع الحقوق محفوظة</footer>
 
 <div class="toast" id="toast">تم النسخ</div>
 
@@ -473,12 +546,91 @@ img{user-select:none}
 /* ============================================================
    البيانات — عدّل من هنا
    ============================================================ */
-var SIGN_API_URL = ''; // رابط API التوقيع (يُربط لاحقاً)
+var SIGN_API_URL = ''; // (legacy) real signing runs in-browser via the vendored zsign engine
+/* ---------- language + theme ---------- */
+var LANG = 'ar';
+try{ LANG = localStorage.getItem('abd-lang') || 'ar'; }catch(e){}
+var STR_EN = {
+'الرئيسية':'Home','تطبيقاتي':'My Apps','الحسابات':'Accounts','التوقيع':'Signing','البروكسي':'Proxy',
+'مطور iOS · عراقي':'iOS Developer · Iraqi',
+'كل أدواتك في مكان واحد':'All your tools in one place',
+'تطبيقاتي وتوقيعي وبروكسيّي وحساباتي — مصممة بعناية، ومبنية على آيفونك.':'My apps, signing, proxy and accounts \u2014 crafted with care, built on your iPhone.',
+'ادخل المتجر':'Enter the Store',
+'موقّع تطبيقات IPA':'IPA App Signer',
+'حساباتي':'My Accounts','تابعني في كل مكان':'Follow me everywhere','تحميل':'Download',
+'تطبيقات من تطويري — حمّل ووقّع وثبّت على جهازك.':'Apps I built \u2014 download, sign and install on your device.',
+'الإصدارات والتحديثات':'Releases & Updates',
+'حساباتي الرسمية — اضغط أي بطاقة لفتحها.':'My official accounts \u2014 tap any card to open it.',
+'فتح':'Open',
+'توقيع IPA':'IPA Signing','وقّع أي تطبيق بشهادتك الخاصة في أربع خطوات.':'Sign any app with your own certificate in four steps.',
+'رفع':'Upload','شهادة':'Certificate','توقيع':'Sign',
+'اسحب ملف IPA هنا':'Drag an IPA file here','أو اضغط للاختيار من ملفاتك':'or tap to pick from your files',
+'ملف الشهادة':'Certificate File','لم يتم اختيار الشهادة بعد':'No certificate chosen yet',
+'ملف البروفايل':'Profile File','لم يتم اختيار البروفايل بعد':'No profile chosen yet',
+'كلمة مرور الشهادة':'Certificate Password','كلمة مرور ملف الشهادة (.p12)':'Password of the .p12 certificate file',
+'اختيار':'Choose',
+'تغيير Bundle ID':'Change Bundle ID','استخدم معرف حزمة مخصص عند التوقيع':'Use a custom bundle ID when signing',
+'Bundle ID الجديد':'New Bundle ID','يُستخدم بدل معرف التطبيق الأصلي':'Replaces the app\u2019s original bundle ID',
+'وقّع الآن':'Sign Now',
+'بروكسي تيليجرام':'Telegram Proxy','بروكسي MTProto خاص — اتصال سريع ومستقر بدون إعلانات.':'A private MTProto proxy \u2014 fast, stable, no ads.',
+'اضغط للاتصال بتليجرام':'Tap to connect on Telegram','يفتح تيليجرام ويفعّل أفضل بروكسي متاح':'Opens Telegram and activates the best available proxy',
+'الاستجابة':'Ping','الحالة':'Status','عدد السيرفرات':'Servers',
+'الإعداد اليدوي':'Manual Setup','السيرفر':'Server','المنفذ':'Port','المفتاح':'Secret',
+'نسخ':'Copy','اتصال':'Connect','تم النسخ':'Copied',
+'أمستردام':'Amsterdam','متصل':'Online','الإصدار':'Version',
+'© 2026 عبدالباسط خضير — جميع الحقوق محفوظة':'© 2026 Abdulbasit Khudair \u2014 All rights reserved',
+'فاتح':'Light','داكن':'Dark',
+'اختر ملف IPA أولاً':'Choose an IPA file first',
+'اختر شهادة التوقيع (.p12) أولاً':'Choose the certificate (.p12) first',
+'اختر ملف البروفايل (.mobileprovision) أولاً':'Choose the profile (.mobileprovision) first',
+'أدخل كلمة مرور الشهادة':'Enter the certificate password',
+'جارٍ تحميل محرك التوقيع…':'Loading the signing engine\u2026',
+'جارٍ التوقيع…':'Signing\u2026',
+'اكتمل التوقيع':'Signing complete',
+'تحميل التطبيق الموقّع':'Download Signed App',
+'فشل التوقيع':'Signing failed'
+};
+function t(s){ return (LANG === 'en' && STR_EN[s]) ? STR_EN[s] : s; }
+function aDesc(a){ return (LANG === 'en' && a.descEn) ? a.descEn : a.desc; }
+function aChangelog(a){ return (LANG === 'en' && a.changelogEn) ? a.changelogEn : a.changelog; }
+function translateStatic(){
+  document.querySelectorAll('[data-tr]').forEach(function(el){
+    var node = null;
+    for(var i = 0; i < el.childNodes.length; i++){
+      if(el.childNodes[i].nodeType === 3 && el.childNodes[i].textContent.trim()){ node = el.childNodes[i]; break; }
+    }
+    if(!node) return;
+    if(!el.dataset.ar) el.dataset.ar = node.textContent.trim();
+    node.textContent = t(el.dataset.ar);
+  });
+}
+function markSeg(segId, attr, val){
+  document.querySelectorAll('#' + segId + ' button').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute(attr) === val);
+  });
+}
+function applyTheme(th){
+  document.documentElement.dataset.theme = th;
+  try{ localStorage.setItem('abd-theme', th); }catch(e){}
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', th === 'light' ? '#f2f2f4' : '#050505');
+  markSeg('themeSeg', 'data-theme-set', th);
+}
+function applyLang(l){
+  LANG = l;
+  try{ localStorage.setItem('abd-lang', l); }catch(e){}
+  document.documentElement.lang = l;
+  document.documentElement.dir = (l === 'ar' ? 'rtl' : 'ltr');
+  markSeg('langSeg', 'data-lang-set', l);
+  translateStatic();
+  if(window.__renderDynamic) window.__renderDynamic();
+}
+
 
 var APPS = [
-  { name:'Lube', desc:'موقّع تطبيقات IPA كامل على الآيفون — وقّع بشهادتك الخاصة أو بحساب Apple، بدون كمبيوتر.', size:'—', version:'2.8.3', link:'apps/Lube.ipa', img:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAC0ALQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDxSiipVVY1DuAxP3UPf3Pt/OtDyBFiyu92CJ2J6n6DvS+YiDCRKT/ek5P5dP50x3aRizEknvTaAJTczn/lq4A6BTjH5VGSSckkn3pKKACiiigAooooAKKKKACiiigAooooAKekskYwkjqPZiKZRQBMbl2/1gWX/fGT+fWkCxSfdby29HPyn8e34/nUVFAxWVkYqwII7GkqRZAVEcmSo6Hun09vamuhjbaceoI6EeooENooooAkiQHc7j5E5Puew/H/ABpru0jFmOSafJ8kccfqN7fU9P0/nUVAwooooEFFKASQAMknAA7mvT/Bn7PnizxQkd1qCpoVi4DB7tSZnHqsQ5H/AAIik2luVGDk7RR5fS4NfVeh/s3eCNMRTfi/1eUdTPMY0P8AwBMfqTXTwfCTwDbJsj8I6QR6vDvP5sSaj2iOhYSb3Piylwa+2P8AhV/gb/oUND/8BVpk3wo8Bzrtfwho2P8AZtwp/MYo9qh/VJdz4por6y1r9nTwHqiN9ktbzSpT0a0uCVH/AAB9w/lXlPjD9m/xNoSPc6JNHrtsvJjjXy7gD/cJw3/ATn2pqaZnPDzieR0U+WKSCV4Zo3jkjYq6OpVlI6gg8g0yrMAooooAKKKKACiiigAqWP8Aer5R+8MlPr3H4/z+tRUoJBBBwRyD6UAJRUlztEm4DCyAOAO2eo/PNFAC3RzcSezFR+HH9KipSSSSeppKACrelaVfa5qNvpum20l1eXLhIooxksf6DuT0A5qp0r6u+BfwvTwboi6zqUA/tvUYwzbhzawnkRj0Y8FvwHaplKyNaVJ1JWJ/hb8E9K8CxRajqKxajrxGTORmO2PpED3/ANs8ntgV6XRXC/En4vaJ8Oohbyg3+rSLujsYmwQD0aRv4F/U9h3rDWTPSSjTj2R3Y5OByfQVDNeWtscT3VvCfSSVVP6mvjzxZ8ZvGfi55Fn1aSxtG4FpYEwxgehIO5vxNcRIxmYvKTIx6s53E/iatUu5zyxi6I+9f7X03/oI2P8A4EJ/jT4r+zuG2w3ltK3okysf0NfAvlp/cT/vkUqgIwZAFI6FeDT9l5k/XH2P0BIIOCCD70lfFvhf4r+MfCMi/wBn63cSwDra3bGeEj0w3I/4CRX0T8Mvjdo/j5k027jXS9aI4t2fMdx6+Ux6n/ZPPpmolBo3p4iM9NmX/iV8I9E+Ils8zqtjrCriK/jXlvRZB/Gv6jse1fJniTw3qnhPWJ9I1i1a2u4TypOVZT0ZT3U9jX3bXC/Fz4awfETw8yQoiaxZqz2Ux43HvEx/ut+hwfWnCdtGTXoKS5o7nxzRT5YpIJXhmjaOSNijo4wVYHBBHqDTK3PNCiiigAooooAKKKKANTTYkmtzvUMVYqOPx/rRWckroMKxAooHcZRRRQI9C+Bng5PF/j22+0xCSx01fttwpHDbSAin6vj8Aa+v85OT1rxb9l3RVtfCeqauy/vL688lW/2IlH/szt+Ve0Vz1Hdnp4aHLC/c4r4s/ESL4deGGvIwkupXTGGyifkF8ZLsP7qjk+pwO9fHl/f3WqXs99fXElzdXDmSWaQ5Z2PUk16D8f8AxO/iD4i3lqsha10kCyiXtuHMh/FiR/wEV5tWsI2RyYio5St0QUUUVZzhRRU9lZXOo3cNnZW8tzczsEihiUs7sewA60AQVPZRXc13GljHcSXSsGjFurNIGB4I28g571714B/ZoUxxX/jO4bccMNNtXxj2kkHf2X869v0Pw7o/hq1Fro2mWmnwgY228YUn6nqfxJrN1Etjqp4WT1ehznwo8QeIte8LxnxTpN7YalbERNLcwmP7WuOJAD37N78967OiisWehFWVj56+M3wU17WfGMms+FtMF1BfxiW5RZUTy5xwxwxGdww3HfNeYal8J/HWkoXu/CuqBB1aKMSj/wAcJr7UoHByODVqo0c88LGTufAMsUkErRSo8ci/eR1KsPqDyKbX3T4h8IaB4sgMGuaRaX6kYDyp+8X/AHXGGH4GvCPiD+zZd6fHLqHg6aW+hXLNp05HnKP+mbdH+hwfrVqonuc1TDSjqtTw2inSRvDI8UqNHIjFWRwQykdQQeh9qbWhzBRRRQAUUUUAFFFFAH15+z9EsXwp0gqOZJLhz9TMw/pXoyffX/eH8688+Af/ACSjRPrP/wCjnr0NP9Yn+8P51zS3Z69L4F6Hwd4juHvPEWq3EhJeW9ndie5MjVnVc1j/AJDGof8AX1N/6MaqddJ5L3CiiigRYsLC61S+gsbGCS4uriQRRRIMs7E4AFfXHwn+E1h8O9OW4nWO612dMXF11EYP/LOP0X1PVvpgVxf7Nnw+S1sX8Z38Obi53Q2AYfci6PIPdjlQfQH1r3SsakuiPQw1Gy52FZ+ueIdI8NWRvdZ1K10+36B53C7j6KOrH2ANcR8XPi/a/Du1Wxskju9duE3RQtykCnpJJ/Re/wBK+V9e8Q6r4n1KTUtZvpr27f8A5aSn7o9FHRR7DApRhfUqtiFDRbn0lrH7Tfg3T2dbC01XUyufnjiWJD9C5z+lesWs4urWC4ClRNGsgB7blBx+tfAcn+rf/dP8q+9tI/5BFh/17Q/+gLROKWwsPVlNu5D4k1pPDnh/UtZkhadLC3e4aJWClwozgE9K860X9pTwTqUix3y6lpLHjdcQiSMfVkJx+Vdf8UP+SceJ/wDsGz/+g18T0QimtQxFaUJKx966Xq2n63ZJfaZe217av92a3kDqfbI6H2PNWq+GfCvjDW/BepLqGh30lrLn94nWOYf3XTow/X0Ir6x+F/xP074kaS0kara6nbAC7s92dmejoe6H16g8H3UoWKpYhT0e5z/xl+DVv41tZda0WJIdfiXLKBgXygfdb/b9G/A9iPlaSN4ZGjkRkdGKsrDBUg4II7EGvv6vnH9pP4fJp97F4x0+ELBeOIb9VHCzY+WT/gQGD7getVTl0ZliaOnOjw2iiitjhCiiigAooooA+u/2fZ1m+FWlKp5iluIz9RKx/qK9HQ4dT6EV4f8Asta2s/h/WNEZ/wB5aXS3KKT/AASLg/8AjyfrXt1c09z1qLvBHwn4os30/wATaxaSAh4b6dCD7SNWXXqX7RPhWTQvH0uqIhFprKC5VgOBKAFkX65w3/Aq8troTujzJx5ZNBV7Q9Jn17WbDSbb/XXtxHbofQswGfw6/hVGvRv2ftOXUPinpjOMraRT3X4qhA/VhQ3ZXFCPNJI+sdN0620fTrXTrNBHbWkSwRKOyqMD+VZ/jHxNbeDvDOoa7dgMlpEWWPOPNkPCJ+LECtmvD/2ptae30LRNGRiBd3D3Mg9VjUBf1fP4VzxV3Y9WpLkg2j581rWb7xDq11q2pTme8u5DLK57k9h6ADAA7ACqVFFdJ5IojaUiNRln+UD1J4FffNlCbayt4D1iiSM/UKB/Svjz4NeFH8W/EDTIDGWtLNxe3RxwEjIIB+rbR+Jr7KJJOT1NY1X0O7Bx0bOS+LVwtr8MvE0jdDYSIPq2FH6mviw9a+q/2kdcXTPh21gHxLql1HAF7lFPmP8A+gqPxr5Tqqexli3edgra8HeKr7wV4is9c09j5tu3zx54mjP3oz7Efrg9qxaK0OZOzuj720nVLXW9LtNTsZPMtbuFZ4m9VYZGffsfcVS8X+HYfFvhjUtDnAK3kDRqT/DJ1RvwYKa4D9mvWn1L4eNYyPubTLySBc9kYB1H5s1erZxyOormasz14Pngn3PgKWKSCV4pV2SxsUdT2YHBH5imV1nxY01dJ+JPiO1RdqC+eRR6B8P/AOzVyddKPIkrNoKKKKBBRRRQB23wd8Zr4I8c2d7cSbLC5BtLs9ljcjDH/dYKfoDX2UORnIP0r8/6+m/2f/immv6bH4U1e4H9qWUeLSRzzdQgfdz3dBx7rg9jWVSPU7MLVt7jO9+JHgS0+IXhibSZ2WG4U+daXBGfJlA4J/2T0I9D7CvjbXdC1Hw1qtxpWrWr2t5btteNv0IPdT1BHWvvGuX8d/DfQPiFYrBq0DJcRAiC8hwJofYHuv8Asnj6damE7G1ehz6rc+J69Z/ZmH/Fx5fbTZ//AEKOoPFf7O/jHQZXfS4Y9dtM/K9qdswH+1Gxz/3yTWt+zxoOr6L8SZV1PSr+xP8AZ06/6TbvGCdycZIxWkmmtDkpwlGoro+mK+c/2qz/AMTrw4P+nSf/ANGLX0ZXz9+03pGpatrvh1NO0+8vWFpMCLeBpMfvF67QcVlT3O3E/wANngFT2NjdaneQ2Vjby3N1O4jihiXczsegAr0Hwx8AfG/iGVGubAaLankzX52tj2jHzE/XH1r6D+Hfwm0D4dw+baI15qbrtlv51G8g9VQdEX2HJ7k1rKaRx08PKW+iIfhD8No/h14dMc+yTVr3bJeyryFIHyxqf7q5PPckn0ru6K80+NfxSj8CaI2nafMDr1/GRCFOTbRngzH0PUKO556CsdZM73y04+SPGv2g/GaeJ/Gzafayh7HRlNspU5DzE5kb8CAv/Aa8vpSSSSSSTySTkmkroSsrHlTk5NyYUUUUyT6O/ZVJ/sLxEM8fbIT/AOQzXuVeG/sqj/iR+Ij/ANPkP/os17lXPP4j1cP/AA0fH3x5GPivrv1h/wDRKVwFegfHn/kq+ufWH/0Slef1vHZHnVfjfqFFFFMzCiiigAqW2uZ7O4iubaaSGeFw8ckbbWRhyCCOhqKigD6c+Fnx/sfEEcOkeK5obDVOEjvG+SC6PueiP/46e2Oleyf/AK6/P+u38GfGLxd4IRLeyvxd2CcCzvQZI1HopzuT8Dj2rKVPsdlLFW0mfZNLkkYycema8Q0P9qTRbhFXXNDvrKTu9o6zp+R2t/Oupg/aD+HUybm1qeHjJEtlKCPyU1m4s6lWg+p6LSgkdCR9DUVrcw3ttDdW8iywzIskbr0ZWGQR9QRUtSaiUvU4HJrx7xR+0pouhXd1p9poOq3N7bSNFIlyFt1RwcEHlm6+1eQ+Mfjp4x8XpJbfa10mxcYNtYZQsPRpD8x/MD2q1Bs554mEfM9t+J/x00nwZHNpujvDqmuY27FO6G1PrIw6kf3Bz64r5b1bVr7XdSuNS1O6ku7y4ffLNIclj/QdgBwBVTpRW0YpHDVqyqPUKKKKoyCiitHw9oN94o1uz0bTY991eSCNPRfVj7AZJ9hQNK+h9J/szaQ9j4BuL+RSDqN87p7oihAfzDV65Wf4e0O08NaHY6NYjFvZQrCh7tgcsfcnJP1pPEeuW/hnQdQ1q6IEVjA859yBwPxOB+Nczd2evCPJBJ9D5A+L9+upfE7xJOjbkF40IP8AuKE/mprj6lubmW8uZrqdt008jSyH1ZiSf1JqKuhKx5MndthRRRTJCinyp5croOisR+tMoAKKKKACiiigAooooA+m/wBnDx8msaA3hW9l/wBO0xS1tuPMttnoPdCcfQj0r2Wvg7Q9bv8Aw5q9rq2mTmC8tZBJG45Ge4I7gjII7g19g/DX4laX8RtH+0W2LfUIFAu7InLRMf4l/vIT0P4HmsJxtqejhq11yvc5b4z/AAYXxsp13Qlji1yNAJImIVb1QOAT2cDgE8EcHsa+X76xutMvJbK+tprW6hbbJDMhV0PoQa++a5/xZ4B8N+N4RHrulw3LoNsc65SaMf7Ljn8Dke1EZ20YVsMpO8dz4for6L1b9lbT5ZGbSPEt1bqekd3brLj/AIEpU/pWR/wypqn/AENWn/8AgJJ/8VWnPE5Xh6i6HhdFe6D9lTVM8+KtPA9rST/4qtzRv2WdHt5FfWfEF7egHmK1iWBT/wACJY/lijniCw9R9D580bRdR8Q6jFpulWU17eTHCRRLk/U9gPc8Cvq34QfCO3+Hdi15etHc67dJtmlTlIE6+XGfTplu/wBBXXeGvCGg+D7M2mhaZb2MbffZBl5Pd3PzN+JrYrOU76HXRw6hq9wrwD9pfx8hSHwXYShm3Lc6gVP3ccxxH3/iI/3a7/4tfFey+HemGC3aO4125T/RrY8iIH/lrIOyjsP4j7ZNfIt5eXGo3c95dzPPc3EjSyyucs7k5JP406cerIxNay5EQ0UUVscAUVesbJbmJnYkYbH6CigditcktIJP+eih/wAe/wCoNRVMg82Fl/jj+Ye69/8AH86hoAKKKKBBRRRQAUUUUAFX9E1zUvDepw6npN5LZ3kJyksZ59wR0IPcHg1QooHex9N+Af2j9G1iOOy8VKmkX3C/alBNtKfU94z9cj3r2G1ure+t0ubWeK4gcZWWJw6MPZhxXwHWloniTWvDc3naNq17pz5yfs8xQH6jofxFZumuh1QxbWktT7uor5IsP2hviFZKFk1O0vAO9zZox/NdtaH/AA0145/546J/4CN/8XUezZusXA+p6K+WD+0z45I4h0Qf9ujf/F1maj+0D8QtQVkXV4LJT/z6WqIR+JBNHs2DxcD6y1HUrLSLRrzUby3srZBlpriQIg/E14l8Qv2k7S1SSw8GILqc5U6jOhESe8aHlj7tgexrwHVtb1TXrj7Tq2o3d/N133MrSEfTJ4/CqVWqaW5hUxUnpHQsX9/d6rezX1/czXV1O2+WaVizu3qSar0UVocoUUVJCgkf5shB8zkdh/nj8aBE63clnGkaKDld5/H/AOtiiq0jmR2c8FjnA7UUDEVijBlOCDkU+RVI8yMYU9V/un0+npUdOR2jbcuPQgjII9DQIbRUvlrLzFwf+eZPP4Hv/P61GQQSCCCOoNACUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFPSF3G7hUHBduFFADVUsQqgknoB3qSQhF8pCDzlmH8R9vYUGQRqVizyMM54JHp7CoqBhRRRQIKKKKACpPtDqoDBZB0AcZx9D1FFFAzQj02CaON8uhYZIU/wCNZ0qBJGUZwD3oooBjKKKKBBRRRQAUUUUAFFFFABRRRQAVesbGO5jZnZwR6Y/woooGMvVSym8uONW/2n+Y/wCH6VWd2kOXYsR69qKKAY2iiigQUUUUAf/Z',
+  { name:'Lube', desc:'موقّع تطبيقات IPA كامل على الآيفون — وقّع بشهادتك الخاصة أو بحساب Apple، بدون كمبيوتر.', size:'—', version:'2.8.3', descEn:'A full IPA signer on iPhone \u2014 sign with your own certificate or an Apple account, no computer needed.', changelogEn:'iStore mode: manual certificate signing with no veto, extensions always kept, and the bundle ID auto-filled from the app.', link:'apps/Lube.ipa', img:'data:image/jpeg;base64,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',
     changelog:'وضع iStore: توقيع يدوي بالشهادة بلا رفض، الامتدادات تُحفظ دائماً، ومعرف الحزمة يُملأ تلقائياً من التطبيق.' },
-  { name:'Urgram', desc:'نسخة تيليغرام iOS الأكثر تخصيصاً — ستوديو ثيمات كامل، بانر بروفايل، بطاقة هوية وثلج تفاعلي.', size:'79 MB', version:'Build 53', link:'apps/Urgram.ipa', img:'data:image/jpeg;base64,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',
+  { name:'Urgram', desc:'نسخة تيليغرام iOS الأكثر تخصيصاً — ستوديو ثيمات كامل، بانر بروفايل، بطاقة هوية وثلج تفاعلي.', size:'79 MB', version:'Build 53', descEn:'The most customizable iOS Telegram fork \u2014 a full theme studio, profile banner, ID card and interactive snow.', changelogEn:'Build 53: the latest Urgram build.', link:'apps/Urgram.ipa', img:'data:image/jpeg;base64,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',
     changelog:'تحسينات على ستوديو التخصيص وإصلاحات عامة على الأداء.' }
 ];
 
@@ -525,16 +677,18 @@ document.querySelectorAll('.pill').forEach(function(pill){
 });
 
 /* ---------- apps ---------- */
+function renderApps(){
 $('#appsGrid').innerHTML = APPS.map(function(a){
   return '<div class="app-card glass">'
     + '<div class="a-top"><span class="app-icon"><img src="'+a.img+'" alt="'+a.name+'"></span>'
-    + '<div><h3>'+a.name+'</h3><div class="a-ver">الإصدار '+a.version+'</div></div></div>'
-    + '<p>'+a.desc+'</p>'
-    + '<div class="a-foot"><a class="btn-w" href="'+a.link+'" download>تحميل</a></div></div>';
+    + '<div><h3>'+a.name+'</h3><div class="a-ver">'+t('الإصدار')+' '+a.version+'</div></div></div>'
+    + '<p>'+aDesc(a)+'</p>'
+    + '<div class="a-foot"><a class="btn-w" href="'+a.link+'" download>'+t('تحميل')+'</a></div></div>';
 }).join('');
 $('#changelogInner').innerHTML = APPS.map(function(a){
-  return '<div class="cl-item"><b>'+a.name+'</b><span>الإصدار '+a.version+'</span><p>'+a.changelog+'</p></div>';
+  return '<div class="cl-item"><b>'+a.name+'</b><span>'+t('الإصدار')+' '+a.version+'</span><p>'+aChangelog(a)+'</p></div>';
 }).join('');
+}
 var clOpen = false;
 $('#changelogBar').addEventListener('click', function(){
   clOpen = !clOpen;
@@ -543,10 +697,11 @@ $('#changelogBar').addEventListener('click', function(){
 });
 
 /* ---------- accounts wallet ---------- */
+function renderWallet(){
 $('#wallet').innerHTML = ACCOUNTS.map(function(a, i){
   return '<div class="w-card '+a.shade+'" data-link="'+a.link+'" style="z-index:'+(i+1)+'">'
     + '<div class="w-top"><div class="w-name">'+a.platform+'</div><div class="w-handle">'+a.handle+'</div></div>'
-    + '<button class="w-open" type="button">فتح</button></div>';
+    + '<button class="w-open" type="button">'+t('فتح')+'</button></div>';
 }).join('');
 var wCards = Array.prototype.slice.call(document.querySelectorAll('.w-card'));
 function expandCard(card){
@@ -564,8 +719,12 @@ wCards.forEach(function(card){
     window.open(card.getAttribute('data-link'), '_blank');
   });
 });
+}
 
 /* ---------- signing (UI) ---------- */
+$('#bundleToggle').addEventListener('change', function(){
+  $('#bundleRow').style.display = this.checked ? '' : 'none';
+});
 var ipaChosen = false;
 var drop = $('#dropZone'), ipaFile = $('#ipaFile');
 drop.addEventListener('click', function(){ ipaFile.click(); });
@@ -599,24 +758,53 @@ profFile.addEventListener('change', function(){
     if(p12Chosen) $('#step3').classList.add('done');
   }
 });
+var signerPromise = null, signedUrl = null;
+function readBytes(file){
+  return file.arrayBuffer().then(function(buf){ return new Uint8Array(buf); });
+}
 $('#signBtn').addEventListener('click', function(){
   var st = $('#signStatus');
-  if(!ipaChosen){ st.textContent = 'اختر ملف IPA أولاً'; return; }
-  if(!p12Chosen){ st.textContent = 'اختر شهادة التوقيع (.p12) أولاً'; return; }
-  if(!profChosen){ st.textContent = 'اختر ملف البروفايل (.mobileprovision) أولاً'; return; }
+  if(!ipaChosen){ st.textContent = t('اختر ملف IPA أولاً'); return; }
+  if(!p12Chosen){ st.textContent = t('اختر شهادة التوقيع (.p12) أولاً'); return; }
+  if(!profChosen){ st.textContent = t('اختر ملف البروفايل (.mobileprovision) أولاً'); return; }
+  var pass = $('#certPass').value;
   var bar = $('#signProgress'), fill = bar.querySelector('i');
-  bar.style.display = 'block'; fill.style.width = '0';
-  st.textContent = 'جارٍ التوقيع…';
-  var p = 0;
-  var iv = setInterval(function(){
-    p += Math.random() * 16 + 6;
-    if(p >= 100){
-      p = 100; clearInterval(iv);
-      $('#step4').classList.add('done');
-      st.textContent = SIGN_API_URL ? 'اكتمل التوقيع ✓' : 'واجهة جاهزة — اربط SIGN_API_URL لتفعيل التوقيع الفعلي';
-    }
-    fill.style.width = p + '%';
-  }, 260);
+  bar.style.display = 'block'; fill.style.width = '4%';
+  var btn = $('#signBtn');
+  btn.disabled = true; btn.style.opacity = '.55';
+  st.textContent = t('جارٍ تحميل محرك التوقيع…');
+  if(!signerPromise) signerPromise = window.__loadSigner();
+  signerPromise.then(function(resigner){
+    st.textContent = t('جارٍ التوقيع…');
+    fill.style.width = '45%';
+    return Promise.all([ readBytes(ipaFile.files[0]), readBytes(p12File.files[0]), readBytes(profFile.files[0]) ])
+      .then(function(parts){
+        var opts = { pkey: parts[1], prov: parts[2], password: pass };
+        if($('#bundleToggle').checked){
+          var bid = $('#bundleIdInput').value.trim();
+          if(bid) opts.bundleId = bid;
+        }
+        return resigner.signIpa(parts[0], opts);
+      });
+  }).then(function(result){
+    var data = result && result.data ? result.data : result;
+    fill.style.width = '100%';
+    $('#step4').classList.add('done');
+    var blob = new Blob([data], { type: 'application/octet-stream' });
+    if(signedUrl) URL.revokeObjectURL(signedUrl);
+    signedUrl = URL.createObjectURL(blob);
+    var dl = $('#signedDl');
+    dl.href = signedUrl;
+    dl.setAttribute('download', ipaFile.files[0].name.replace(/\.ipa$/i, '') + '-signed.ipa');
+    dl.textContent = t('تحميل التطبيق الموقّع');
+    dl.style.display = 'block';
+    st.textContent = t('اكتمل التوقيع');
+    btn.disabled = false; btn.style.opacity = '';
+  }).catch(function(err){
+    fill.style.width = '0';
+    st.textContent = t('فشل التوقيع') + ': ' + String(err && err.message ? err.message : err).slice(0, 140);
+    btn.disabled = false; btn.style.opacity = '';
+  });
 });
 
 /* ---------- proxy ---------- */
@@ -626,27 +814,29 @@ function bestProxy(){
   var on = PROXIES.filter(function(p){ return p.online; });
   return on.length ? on[0] : PROXIES[0];
 }
+function renderProxy(){
 $('#proxyList').innerHTML = PROXIES.map(function(p, i){
   return '<div class="proxy-row glass">'
     + '<span class="dotst'+(p.online ? '' : ' off')+'"></span>'
-    + '<div style="flex:1;min-width:120px"><div class="p-name">'+p.name+'</div><div class="p-ping">'+(p.ping ? p.ping + ' ms' : '—')+'</div></div>'
-    + '<button class="p-btn solid" onclick="connectProxy('+i+')">اتصال</button>'
-    + '<button class="p-btn" onclick="copyProxy('+i+')">نسخ</button></div>';
+    + '<div style="flex:1;min-width:120px"><div class="p-name">'+t(p.name)+'</div><div class="p-ping">'+(p.ping ? p.ping + ' ms' : '—')+'</div></div>'
+    + '<button class="p-btn solid" onclick="connectProxy('+i+')">'+t('اتصال')+'</button>'
+    + '<button class="p-btn" onclick="copyProxy('+i+')">'+t('نسخ')+'</button></div>';
 }).join('');
 var best = bestProxy();
 $('#statPing').textContent = best && best.ping ? best.ping + ' ms' : '—';
-$('#statStatus').textContent = best && best.online ? 'متصل' : '—';
+$('#statStatus').textContent = best && best.online ? t('متصل') : '—';
 $('#statCount').textContent = PROXIES.length;
 $('#proxyMain').addEventListener('click', function(){ if(best) location.href = tgLink(best); });
+}
 document.querySelectorAll('.m-copy').forEach(function(btn){
   btn.addEventListener('click', function(){
     var v = btn.getAttribute('data-copy');
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(v).then(function(){ toast('تم النسخ'); });
+      navigator.clipboard.writeText(v).then(function(){ toast(t('تم النسخ')); });
     } else {
       var ta = document.createElement('textarea');
       ta.value = v; document.body.appendChild(ta); ta.select();
-      try{ document.execCommand('copy'); toast('تم النسخ'); }catch(e){}
+      try{ document.execCommand('copy'); toast(t('تم النسخ')); }catch(e){}
       document.body.removeChild(ta);
     }
   });
@@ -655,17 +845,37 @@ function connectProxy(i){ location.href = tgLink(PROXIES[i]); }
 function copyProxy(i){
   var link = webLink(PROXIES[i]);
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(link).then(function(){ toast('تم النسخ'); });
+    navigator.clipboard.writeText(link).then(function(){ toast(t('تم النسخ')); });
   } else {
     var ta = document.createElement('textarea');
     ta.value = link; document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); toast('تم النسخ'); }catch(e){}
+    try{ document.execCommand('copy'); toast(t('تم النسخ')); }catch(e){}
     document.body.removeChild(ta);
   }
 }
 
+window.__renderDynamic = function(){ renderApps(); renderWallet(); renderProxy(); };
+document.querySelectorAll('#themeSeg button').forEach(function(b){
+  b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-set')); });
+});
+document.querySelectorAll('#langSeg button').forEach(function(b){
+  b.addEventListener('click', function(){ applyLang(b.getAttribute('data-lang-set')); });
+});
+(function initPrefs(){
+  var th = 'dark';
+  try{ th = localStorage.getItem('abd-theme') || 'dark'; }catch(e){}
+  applyTheme(th);
+  applyLang(LANG);
+})();
+
 route();
 </script>
 
+<script type="module">
+  window.__loadSigner = async function(){
+    var m = await import('./sign-engine/dist/index.js');
+    return m.createResigner();
+  };
+</script>
 </body>
 </html>
