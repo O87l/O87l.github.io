@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* ================= عالم عبود — Monochrome Liquid Glass ================= */
+/* ================= عالم عبود — Monochrome Liquid Glass · صفحات منفصلة ================= */
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
   --glass-bg:linear-gradient(145deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04));
@@ -37,7 +37,6 @@ button{font-family:inherit;cursor:pointer}
 @keyframes drift2{from{transform:translate(0,0)}to{transform:translate(-90px,110px)}}
 @keyframes drift3{from{transform:translate(0,0)}to{transform:translate(80px,-90px)}}
 
-/* glass primitive */
 .glass{
   background:var(--glass-bg); border:var(--glass-brd); box-shadow:var(--glass-shd);
   -webkit-backdrop-filter:blur(28px) saturate(1.4); backdrop-filter:blur(28px) saturate(1.4);
@@ -63,46 +62,57 @@ button{font-family:inherit;cursor:pointer}
 svg.ic{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 svg.ic.dark{stroke:#000}
 
-/* ================= NAVBAR — floating glass pill ================= */
-.navbar{
-  position:fixed; top:28px; left:50%; transform:translateX(-50%); z-index:100;
-  display:flex; align-items:center; gap:36px; white-space:nowrap;
-  border-radius:99px; padding:12px 18px 12px 28px;
+/* ================= TOP BAR — separate animated interactive glass pills ================= */
+.topbar{
+  position:fixed; top:24px; left:50%; transform:translateX(-50%); z-index:100;
+  display:flex; align-items:center; gap:10px; white-space:nowrap; max-width:calc(100% - 20px);
+}
+@keyframes pillIn{from{opacity:0;transform:translateY(-18px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}
+.pill{
+  --mx:50%; --my:50%;
+  position:relative; height:52px; min-width:52px; padding:0 15px;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border-radius:99px; color:var(--w100);
   background:var(--glass-bg); border:var(--glass-brd); box-shadow:var(--glass-shd);
   -webkit-backdrop-filter:blur(28px) saturate(1.4); backdrop-filter:blur(28px) saturate(1.4);
-  transition:transform .3s ease, backdrop-filter .3s ease;
+  overflow:hidden; isolation:isolate;
+  animation:pillIn .6s cubic-bezier(.22,1,.36,1) backwards;
+  transition:transform .22s cubic-bezier(.34,1.6,.5,1), background .25s ease, box-shadow .25s ease;
 }
-.navbar.scrolled{transform:translateX(-50%) scale(.96);-webkit-backdrop-filter:blur(40px) saturate(1.6);backdrop-filter:blur(40px) saturate(1.6)}
-.navbar .logo{font-size:20px;font-weight:900;color:var(--w100)}
-.navbar .links{display:flex;gap:30px;align-items:center}
-.navbar .links a{font-size:15px;font-weight:700;color:rgba(255,255,255,.85);padding:8px 14px;border-radius:99px;transition:background .2s ease,color .2s ease}
-.navbar .links a.active{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
-.navbar .cta{background:#fff;color:#000;font-weight:800;font-size:15px;padding:9px 22px;border-radius:99px;border:none;min-height:44px}
-.burger{display:none;background:none;border:none;padding:8px;min-width:44px;min-height:44px;align-items:center;justify-content:center}
-.mobile-menu{
-  position:fixed; top:96px; left:50%; transform:translateX(-50%) translateY(-8px); z-index:99;
-  border-radius:26px; padding:14px; display:none; flex-direction:column; gap:4px; min-width:230px;
-  opacity:0; transition:opacity .22s ease, transform .22s ease;
+.pill:nth-child(1){animation-delay:.02s}.pill:nth-child(2){animation-delay:.09s}.pill:nth-child(3){animation-delay:.16s}
+.pill:nth-child(4){animation-delay:.23s}.pill:nth-child(5){animation-delay:.30s}.pill:nth-child(6){animation-delay:.37s}
+.pill::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(90px circle at var(--mx) var(--my), rgba(255,255,255,.5), rgba(255,255,255,.1) 45%, transparent 70%);opacity:0;transition:opacity .15s ease}
+.pill:hover{transform:translateY(-3px) scale(1.05)}
+.pill:hover::before{opacity:1}
+.pill:active{transform:scale(.92);transition:transform .1s ease}
+.pill svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s ease, transform .25s cubic-bezier(.34,1.6,.5,1)}
+.pill:hover svg{transform:scale(1.12)}
+.pill.logo{font-size:19px;font-weight:900;padding:0 22px}
+.pill.cta{background:#fff;color:#000;border-color:rgba(255,255,255,.9);font-weight:800;font-size:15px;padding:0 24px}
+.pill.cta svg{stroke:#000}
+.pill.active{background:#fff;color:#000;border-color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 16px 40px rgba(255,255,255,.22)}
+.pill.active svg{stroke:#000}
+.pill .tip{
+  position:absolute; top:calc(100% + 10px); left:50%; transform:translateX(-50%) translateY(-4px);
+  background:#fff;color:#000;font-size:12px;font-weight:800;padding:5px 12px;border-radius:99px;
+  opacity:0;pointer-events:none;transition:all .18s ease;white-space:nowrap;
 }
-.mobile-menu.open{display:flex;opacity:1;transform:translateX(-50%) translateY(0)}
-.mobile-menu a{font-size:16px;font-weight:700;color:var(--w80);padding:12px 16px;border-radius:16px}
-.mobile-menu a.active{background:rgba(255,255,255,.14);color:#fff}
-@media(max-width:640px){
-  .navbar{gap:16px;padding:10px 12px 10px 20px;max-width:calc(100% - 24px)}
-  .navbar .links{display:none}
-  .burger{display:inline-flex}
-}
+.pill:hover .tip{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:560px){ .pill{height:48px;min-width:48px;padding:0 12px} .pill.logo{padding:0 17px;font-size:17px} .pill.cta{padding:0 18px} .topbar{gap:7px;top:16px} }
 
-/* ================= Sections common ================= */
-section{padding:110px 0 30px;position:relative;z-index:1}
+/* ================= Pages ================= */
+.page{display:none;padding:150px 0 30px;position:relative;z-index:1;min-height:100vh}
+.page.on{display:block;animation:pageIn .55s cubic-bezier(.22,1,.36,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 .sec-head{text-align:center;margin-bottom:44px}
 .sec-head h2{font-size:clamp(32px,6vw,46px);font-weight:900}
 .sec-head p{color:var(--w55);font-size:17px;margin-top:8px}
-.fade-up{opacity:0;transform:translateY(34px);transition:opacity .8s ease, transform .8s cubic-bezier(.22,1,.36,1)}
-.fade-up.in{opacity:1;transform:translateY(0)}
+.fade-up{opacity:0;transform:translateY(30px);transition:opacity .7s ease, transform .7s cubic-bezier(.22,1,.36,1)}
+.page.on .fade-up{opacity:1;transform:translateY(0)}
+.page.on .fade-up:nth-child(2){transition-delay:.08s}
 
 /* ================= HERO ================= */
-.hero{padding:190px 0 40px;text-align:center}
+.hero{text-align:center;padding-top:26px}
 .badge{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:9px 20px;font-size:14px;font-weight:700;color:var(--w80)}
 .hero h1{
   font-size:clamp(64px,15vw,150px); font-weight:900; line-height:1.12; margin:26px 0 10px;
@@ -161,7 +171,7 @@ section{padding:110px 0 30px;position:relative;z-index:1}
   position:relative;border-radius:28px;padding:26px 28px;min-height:172px;
   display:flex;flex-direction:column;justify-content:space-between;
   margin-top:-58px; cursor:pointer;
-  transition:transform .35s cubic-bezier(.22,1,.36,1), margin .35s ease;
+  transition:transform .35s cubic-bezier(.22,1,.36,1);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 -8px 40px rgba(0,0,0,.4);
 }
 .w-card:first-child{margin-top:0}
@@ -203,7 +213,6 @@ section{padding:110px 0 30px;position:relative;z-index:1}
 .switch .tr::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .25s ease}
 .switch input:checked + .tr{background:rgba(255,255,255,.85)}
 .switch input:checked + .tr::after{transform:translateX(-24px);background:#000}
-html[dir="ltr"] .switch input:checked + .tr::after{transform:translateX(24px)}
 .progress{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;display:none}
 .progress i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .3s ease}
 .sign-status{text-align:center;color:var(--w80);font-size:14.5px;font-weight:700;min-height:22px}
@@ -241,7 +250,7 @@ html[dir="ltr"] .switch input:checked + .tr::after{transform:translateX(24px)}
 .contact-card{border-radius:32px;padding:52px 30px;text-align:center;max-width:680px;margin:0 auto}
 .contact-card h2{font-size:clamp(28px,5vw,38px);font-weight:900;margin-bottom:10px}
 .contact-card p{color:var(--w55);margin-bottom:26px}
-footer{padding:70px 0 34px;text-align:center;color:var(--w55);font-size:14px;position:relative;z-index:1}
+footer{padding:56px 0 34px;text-align:center;color:var(--w55);font-size:14px;position:relative;z-index:1}
 .toast{
   position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(16px);z-index:200;
   background:#fff;color:#000;font-weight:800;font-size:14.5px;padding:12px 26px;border-radius:99px;
@@ -254,108 +263,111 @@ footer{padding:70px 0 34px;text-align:center;color:var(--w55);font-size:14px;pos
 
 <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
 
-<!-- ================= NAVBAR ================= -->
-<nav class="navbar glass" id="navbar">
-  <a class="logo" href="#hero">عبود</a>
-  <div class="links">
-    <a href="#apps" data-nav="apps">تطبيقاتي</a>
-    <a href="#accounts" data-nav="accounts">الحسابات</a>
-    <a href="#sign" data-nav="sign">التوقيع</a>
-    <a href="#proxy" data-nav="proxy">البروكسي</a>
+<!-- ================= TOP BAR — separate pills, Lube icons ================= -->
+<header class="topbar" id="topbar">
+  <a class="pill logo" href="#home" data-page="home">عبود</a>
+  <a class="pill" href="#apps" data-page="apps" aria-label="تطبيقاتي">
+    <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="m9 14.5 3-3 3 3"/></svg>
+    <span class="tip">تطبيقاتي</span>
+  </a>
+  <a class="pill" href="#accounts" data-page="accounts" aria-label="الحسابات">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M5 20c.9-3.6 3.6-5.4 7-5.4s6.1 1.8 7 5.4"/></svg>
+    <span class="tip">الحسابات</span>
+  </a>
+  <a class="pill" href="#sign" data-page="sign" aria-label="التوقيع">
+    <svg viewBox="0 0 24 24"><path d="m14.5 4.5 5 5L8 21H3v-5Z"/><path d="m12.5 6.5 5 5"/></svg>
+    <span class="tip">التوقيع</span>
+  </a>
+  <a class="pill" href="#proxy" data-page="proxy" aria-label="البروكسي">
+    <svg viewBox="0 0 24 24"><path d="M21 4 3.8 10.6l6.4 2.3 2 6.1 3-4.4 4.9 3.9Z"/></svg>
+    <span class="tip">البروكسي</span>
+  </a>
+  <a class="pill cta" href="#contact" data-page="contact" aria-label="تواصل">
+    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+    <span class="tip">تواصل</span>
+  </a>
+</header>
+
+<!-- ================= PAGE: HOME ================= -->
+<div class="page" id="page-home">
+  <div class="wrap">
+    <div class="hero">
+      <span class="badge glass">مطور iOS · عراقي</span>
+      <h1>عالم عبود</h1>
+      <p class="sub">تطبيقات وتوقيع وبروكسي — كل أدواتي في مكان واحد، مصممة بعناية ومبنية على آيفونك.</p>
+      <div class="cta-row">
+        <a class="btn-w" href="#apps">ادخل المتجر</a>
+        <a class="btn-g" href="#apps">تطبيقاتي</a>
+      </div>
+      <div class="hero-stage">
+        <div class="float-card glass app">
+          <div class="fc-top">
+            <span class="app-icon" style="width:52px;height:52px;border-radius:15px;background:linear-gradient(145deg,#5a5a5a,#171717)">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg>
+            </span>
+            <div><h4>Lube</h4><div class="fc-sub">موقّع تطبيقات IPA</div></div>
+          </div>
+          <button class="mini-dl" onclick="location.hash='#apps'">تحميل</button>
+        </div>
+        <div class="float-card glass acc">
+          <h4>حساباتي</h4>
+          <div class="fc-sub">تابعني في كل مكان</div>
+          <div class="acc-icons">
+            <span><svg class="ic" viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4-4m-1 9.5c-3 0-5.5-2.2-5.5-5.5S9 6.5 12 6.5c.6 2.7 2.3 4.4 5 5-.1 3.4-2.2 6-5 6Z"/></svg></span>
+            <span><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="#fff"/></svg></span>
+            <span><svg class="ic" viewBox="0 0 24 24"><path d="M21 4 3.8 10.6l6.4 2.3 2 6.1 3-4.4 4.9 3.9Z"/></svg></span>
+            <span><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-2.8 17.4c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.2-4.6-1.1-4.6-4.9 0-1.1.4-2 1-2.7-.1-.2-.4-1.2.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.4 4.7-4.6 4.9.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A9 9 0 0 0 12 3Z"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <div class="tiles">
+        <a class="tile glass" href="#apps">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+          تطبيقاتي
+        </a>
+        <a class="tile glass" href="#accounts">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+          الحسابات
+        </a>
+        <a class="tile glass" href="#sign">
+          <svg class="ic" viewBox="0 0 24 24"><path d="m14.5 4.5 5 5L8 21H3v-5Z"/><path d="m12.5 6.5 5 5"/></svg>
+          التوقيع
+        </a>
+        <a class="tile glass" href="#proxy">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 4 3.8 10.6l6.4 2.3 2 6.1 3-4.4 4.9 3.9Z"/></svg>
+          البروكسي
+        </a>
+      </div>
+    </div>
   </div>
-  <a class="cta" href="#contact">تواصل</a>
-  <button class="burger" id="burger" aria-label="القائمة">
-    <svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-  </button>
-</nav>
-<div class="mobile-menu glass" id="mobileMenu">
-  <a href="#apps" data-nav="apps">تطبيقاتي</a>
-  <a href="#accounts" data-nav="accounts">الحسابات</a>
-  <a href="#sign" data-nav="sign">التوقيع</a>
-  <a href="#proxy" data-nav="proxy">البروكسي</a>
 </div>
 
-<!-- ================= HERO ================= -->
-<section class="hero" id="hero" style="padding-top:190px">
+<!-- ================= PAGE: APPS ================= -->
+<div class="page" id="page-apps">
   <div class="wrap">
-    <span class="badge glass">مطور iOS · عراقي</span>
-    <h1>عالم عبود</h1>
-    <p class="sub">تطبيقات وتوقيع وبروكسي — كل أدواتي في مكان واحد، مصممة بعناية ومبنية على آيفونك.</p>
-    <div class="cta-row">
-      <a class="btn-w" href="#apps">ادخل المتجر</a>
-      <a class="btn-g" href="#apps">تطبيقاتي</a>
-    </div>
-
-    <div class="hero-stage">
-      <div class="float-card glass app">
-        <div class="fc-top">
-          <span class="app-icon" style="width:52px;height:52px;border-radius:15px;background:linear-gradient(145deg,#5a5a5a,#171717)">
-            <svg class="ic" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg>
-          </span>
-          <div><h4>Lube</h4><div class="fc-sub">موقّع تطبيقات IPA</div></div>
-        </div>
-        <button class="mini-dl" onclick="location.hash='#apps'">تحميل</button>
-      </div>
-      <div class="float-card glass acc">
-        <h4>حساباتي</h4>
-        <div class="fc-sub">تابعني في كل مكان</div>
-        <div class="acc-icons">
-          <span><svg class="ic" viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4-4m-1 9.5c-3 0-5.5-2.2-5.5-5.5S9 6.5 12 6.5c.6 2.7 2.3 4.4 5 5-.1 3.4-2.2 6-5 6Z"/></svg></span>
-          <span><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="#fff"/></svg></span>
-          <span><svg class="ic" viewBox="0 0 24 24"><path d="M21 4 3.8 10.6l6.4 2.3 2 6.1 3-4.4 4.9 3.9Z"/></svg></span>
-          <span><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-2.8 17.4c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.2-4.6-1.1-4.6-4.9 0-1.1.4-2 1-2.7-.1-.2-.4-1.2.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.4 4.7-4.6 4.9.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A9 9 0 0 0 12 3Z"/></svg></span>
-        </div>
-      </div>
-    </div>
-
-    <div class="tiles">
-      <a class="tile glass" href="#apps">
-        <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
-        تطبيقاتي
-      </a>
-      <a class="tile glass" href="#accounts">
-        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
-        الحسابات
-      </a>
-      <a class="tile glass" href="#sign">
-        <svg class="ic" viewBox="0 0 24 24"><path d="m14.5 4.5 5 5L8 21H3v-5Z"/><path d="m12.5 6.5 5 5"/></svg>
-        التوقيع
-      </a>
-      <a class="tile glass" href="#proxy">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M21 4 3.8 10.6l6.4 2.3 2 6.1 3-4.4 4.9 3.9Z"/></svg>
-        البروكسي
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ================= APPS ================= -->
-<section id="apps">
-  <div class="wrap">
-    <div class="sec-head fade-up"><h2>تطبيقاتي</h2><p>تطبيقات من تطويري — حمّل ووقّع وثبّت على جهازك.</p></div>
+    <div class="sec-head"><h2>تطبيقاتي</h2><p>تطبيقات من تطويري — حمّل ووقّع وثبّت على جهازك.</p></div>
     <div class="apps-grid" id="appsGrid"></div>
-    <div class="changelog-bar glass fade-up" id="changelogBar">
+    <div class="changelog-bar glass" id="changelogBar">
       <b>الإصدارات والتحديثات</b>
       <svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
     </div>
     <div class="changelog-body" id="changelogBody"><div class="changelog-inner" id="changelogInner"></div></div>
   </div>
-</section>
+</div>
 
-<!-- ================= ACCOUNTS ================= -->
-<section id="accounts">
+<!-- ================= PAGE: ACCOUNTS ================= -->
+<div class="page" id="page-accounts">
   <div class="wrap">
-    <div class="sec-head fade-up"><h2>الحسابات</h2><p>حساباتي الرسمية — اضغط أي بطاقة لفتحها.</p></div>
-    <div class="wallet fade-up" id="wallet"></div>
+    <div class="sec-head"><h2>الحسابات</h2><p>حساباتي الرسمية — اضغط أي بطاقة لفتحها.</p></div>
+    <div class="wallet" id="wallet"></div>
   </div>
-</section>
+</div>
 
-<!-- ================= SIGN ================= -->
-<section id="sign">
+<!-- ================= PAGE: SIGN ================= -->
+<div class="page" id="page-sign">
   <div class="wrap">
-    <div class="sec-head fade-up"><h2>توقيع IPA</h2><p>وقّع أي تطبيق بشهادتك الخاصة في أربع خطوات.</p></div>
-
-    <div class="steps fade-up">
+    <div class="sec-head"><h2>توقيع IPA</h2><p>وقّع أي تطبيق بشهادتك الخاصة في أربع خطوات.</p></div>
+    <div class="steps">
       <div class="step done" id="step1"><div class="dot">1</div><span>رفع</span></div>
       <div class="step-line"></div>
       <div class="step" id="step2"><div class="dot">2</div><span>شهادة</span></div>
@@ -364,15 +376,13 @@ footer{padding:70px 0 34px;text-align:center;color:var(--w55);font-size:14px;pos
       <div class="step-line"></div>
       <div class="step" id="step4"><div class="dot">4</div><span>تحميل</span></div>
     </div>
-
-    <div class="drop fade-up" id="dropZone">
+    <div class="drop" id="dropZone">
       <svg class="ic" viewBox="0 0 24 24"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"/></svg>
       <b>اسحب ملف IPA هنا</b>
       <span id="dropHint">أو اضغط للاختيار من ملفاتك</span>
       <input type="file" id="ipaFile" accept=".ipa" hidden>
     </div>
-
-    <div class="sign-panel glass fade-up">
+    <div class="sign-panel glass">
       <div class="pick-row">
         <div class="pr-t"><b>الشهادة وملف التعريف</b><span id="certName">لم يتم اختيار شهادة بعد</span></div>
         <button class="pick-btn" id="certBtn">اختيار</button>
@@ -387,13 +397,13 @@ footer{padding:70px 0 34px;text-align:center;color:var(--w55);font-size:14px;pos
       <div class="sign-status" id="signStatus"></div>
     </div>
   </div>
-</section>
+</div>
 
-<!-- ================= PROXY ================= -->
-<section id="proxy">
+<!-- ================= PAGE: PROXY ================= -->
+<div class="page" id="page-proxy">
   <div class="wrap">
-    <div class="sec-head fade-up"><h2>بروكسي تيليجرام</h2><p>بروكسي MTProto خاص — اتصال سريع ومستقر بدون إعلانات.</p></div>
-    <div class="proxy-stage fade-up">
+    <div class="sec-head"><h2>بروكسي تيليجرام</h2><p>بروكسي MTProto خاص — اتصال سريع ومستقر بدون إعلانات.</p></div>
+    <div class="proxy-stage">
       <button class="proxy-btn" id="proxyMain" aria-label="اتصال">
         <svg class="ic" viewBox="0 0 24 24" style="stroke-width:1.3"><path d="M21 4 3.8 10.6l6.4 2.3 2 6.1 3-4.4 4.9 3.9Z"/></svg>
       </button>
@@ -407,12 +417,12 @@ footer{padding:70px 0 34px;text-align:center;color:var(--w55);font-size:14px;pos
       <div class="proxy-list" id="proxyList"></div>
     </div>
   </div>
-</section>
+</div>
 
-<!-- ================= CONTACT ================= -->
-<section id="contact">
+<!-- ================= PAGE: CONTACT ================= -->
+<div class="page" id="page-contact">
   <div class="wrap">
-    <div class="contact-card glass fade-up">
+    <div class="contact-card glass">
       <h2>تواصل وياي</h2>
       <p>أسرع طريقة للوصول إليّ — قناتي على تيليجرام.</p>
       <a class="btn-w" href="https://t.me/ipafilesfor" target="_blank" rel="noopener">
@@ -421,7 +431,7 @@ footer{padding:70px 0 34px;text-align:center;color:var(--w55);font-size:14px;pos
       </a>
     </div>
   </div>
-</section>
+</div>
 
 <footer>© 2026 عبود — جميع الحقوق محفوظة</footer>
 
@@ -466,9 +476,33 @@ function toast(msg){
   setTimeout(function(){ el.classList.remove('show'); }, 1800);
 }
 
+/* ---------- router: كل صفحة وحدها ---------- */
+var PAGES = ['home','apps','accounts','sign','proxy','contact'];
+function route(){
+  var h = (location.hash || '#home').replace('#','');
+  if(PAGES.indexOf(h) < 0) h = 'home';
+  PAGES.forEach(function(p){
+    document.getElementById('page-' + p).classList.toggle('on', p === h);
+  });
+  document.querySelectorAll('.pill').forEach(function(pill){
+    pill.classList.toggle('active', pill.getAttribute('data-page') === h);
+  });
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+/* bar pointer glow */
+document.querySelectorAll('.pill').forEach(function(pill){
+  pill.addEventListener('pointermove', function(e){
+    var r = pill.getBoundingClientRect();
+    pill.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+    pill.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+  });
+});
+
 /* ---------- apps ---------- */
 $('#appsGrid').innerHTML = APPS.map(function(a){
-  return '<div class="app-card glass fade-up">'
+  return '<div class="app-card glass">'
     + '<div class="a-top"><span class="app-icon" style="background:'+a.grad+'">'+a.icon+'</span>'
     + '<div><h3>'+a.name+'</h3><div class="a-ver">الإصدار '+a.version+'</div></div></div>'
     + '<p>'+a.desc+'</p>'
@@ -498,36 +532,6 @@ document.querySelectorAll('.w-card').forEach(function(card){
     setTimeout(function(){ window.open(link, '_blank'); card.classList.remove('lift'); }, 260);
   });
 });
-
-/* ---------- navbar ---------- */
-var navbar = $('#navbar');
-window.addEventListener('scroll', function(){
-  navbar.classList.toggle('scrolled', window.scrollY > 40);
-}, { passive:true });
-var burger = $('#burger'), mobileMenu = $('#mobileMenu');
-burger.addEventListener('click', function(){ mobileMenu.classList.toggle('open'); });
-mobileMenu.querySelectorAll('a').forEach(function(a){
-  a.addEventListener('click', function(){ mobileMenu.classList.remove('open'); });
-});
-
-/* active link + fade-up via IntersectionObserver */
-var navMap = { apps:'apps', accounts:'accounts', sign:'sign', proxy:'proxy' };
-var secObs = new IntersectionObserver(function(entries){
-  entries.forEach(function(en){
-    if(en.isIntersecting && navMap[en.target.id]){
-      document.querySelectorAll('[data-nav]').forEach(function(a){
-        a.classList.toggle('active', a.getAttribute('data-nav') === en.target.id);
-      });
-    }
-  });
-}, { rootMargin:'-40% 0px -55% 0px' });
-['apps','accounts','sign','proxy'].forEach(function(id){
-  var el = document.getElementById(id); if(el) secObs.observe(el);
-});
-var fadeObs = new IntersectionObserver(function(entries){
-  entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); fadeObs.unobserve(en.target); } });
-}, { threshold:.12 });
-document.querySelectorAll('.fade-up').forEach(function(el){ fadeObs.observe(el); });
 
 /* ---------- signing (UI) ---------- */
 var ipaChosen = false, certChosen = false;
@@ -604,6 +608,8 @@ function copyProxy(i){
     document.body.removeChild(ta);
   }
 }
+
+route();
 </script>
 
 </body>
