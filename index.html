@@ -418,9 +418,14 @@ img{user-select:none}
     </div>
     <div class="sign-panel glass">
       <div class="pick-row">
-        <div class="pr-t"><b>الشهادة وملف التعريف</b><span id="certName">لم يتم اختيار شهادة بعد</span></div>
-        <button class="pick-btn" id="certBtn">اختيار</button>
-        <input type="file" id="certFile" accept=".p12,.mobileprovision" hidden>
+        <div class="pr-t"><b>شهادة التوقيع (.p12)</b><span id="p12Name">لم يتم اختيار الشهادة بعد</span></div>
+        <button class="pick-btn" id="p12Btn">اختيار</button>
+        <input type="file" id="p12File" accept=".p12" hidden>
+      </div>
+      <div class="pick-row">
+        <div class="pr-t"><b>ملف البروفايل (.mobileprovision)</b><span id="profName">لم يتم اختيار البروفايل بعد</span></div>
+        <button class="pick-btn" id="profBtn">اختيار</button>
+        <input type="file" id="profFile" accept=".mobileprovision" hidden>
       </div>
       <div class="pick-row">
         <div class="pr-t"><b>تغيير Bundle ID</b><span>استخدم معرف حزمة مخصص عند التوقيع</span></div>
@@ -562,7 +567,7 @@ wCards.forEach(function(card){
 });
 
 /* ---------- signing (UI) ---------- */
-var ipaChosen = false, certChosen = false;
+var ipaChosen = false;
 var drop = $('#dropZone'), ipaFile = $('#ipaFile');
 drop.addEventListener('click', function(){ ipaFile.click(); });
 drop.addEventListener('dragover', function(e){ e.preventDefault(); drop.classList.add('over'); });
@@ -577,19 +582,29 @@ function setIpa(f){
   $('#dropHint').textContent = f.name;
   $('#step2').classList.add('done');
 }
-var certFile = $('#certFile');
-$('#certBtn').addEventListener('click', function(){ certFile.click(); });
-certFile.addEventListener('change', function(){
+var p12Chosen = false, profChosen = false;
+var p12File = $('#p12File'), profFile = $('#profFile');
+$('#p12Btn').addEventListener('click', function(){ p12File.click(); });
+$('#profBtn').addEventListener('click', function(){ profFile.click(); });
+p12File.addEventListener('change', function(){
   if(this.files.length){
-    certChosen = true;
-    $('#certName').textContent = this.files[0].name;
-    $('#step3').classList.add('done');
+    p12Chosen = true;
+    $('#p12Name').textContent = this.files[0].name;
+    if(profChosen) $('#step3').classList.add('done');
+  }
+});
+profFile.addEventListener('change', function(){
+  if(this.files.length){
+    profChosen = true;
+    $('#profName').textContent = this.files[0].name;
+    if(p12Chosen) $('#step3').classList.add('done');
   }
 });
 $('#signBtn').addEventListener('click', function(){
   var st = $('#signStatus');
   if(!ipaChosen){ st.textContent = 'اختر ملف IPA أولاً'; return; }
-  if(!certChosen){ st.textContent = 'اختر الشهادة أولاً'; return; }
+  if(!p12Chosen){ st.textContent = 'اختر شهادة التوقيع (.p12) أولاً'; return; }
+  if(!profChosen){ st.textContent = 'اختر ملف البروفايل (.mobileprovision) أولاً'; return; }
   var bar = $('#signProgress'), fill = bar.querySelector('i');
   bar.style.display = 'block'; fill.style.width = '0';
   st.textContent = 'جارٍ التوقيع…';
