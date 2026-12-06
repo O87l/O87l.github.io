@@ -584,6 +584,7 @@ var STR_EN = {
 'جارٍ تحميل محرك التوقيع…':'Loading the signing engine\u2026',
 'جارٍ التوقيع…':'Signing\u2026',
 'اكتمل التوقيع':'Signing complete',
+'اكتمل التوقيع — ضُبط معرّف التطبيق على شهادتك تلقائياً':'Signing complete — the app ID was matched to your certificate automatically',
 'تحميل التطبيق الموقّع':'Download Signed App',
 'فشل التوقيع':'Signing failed',
 'تثبيت التطبيق':'Install App',
@@ -783,6 +784,22 @@ $('#signBtn').addEventListener('click', function(){
     return Promise.all([ readBytes(ipaFile.files[0]), readBytes(p12File.files[0]), readBytes(profFile.files[0]) ])
       .then(function(parts){
         var opts = { pkey: parts[1], prov: parts[2], password: pass };
+        // UDID-cert profiles authorize ONE fixed app id: rewrite the
+        // bundle id to it automatically (like Lube/SwiftSign do),
+        // otherwise iOS aborts the install after reading the manifest.
+        try {
+          var profText = new TextDecoder('iso-8859-1').decode(parts[2]);
+          var am = profText.match(/<key>application-identifier<\/key>\s*<string>([^<]+)<\/string>/);
+          if(am){
+            var rawId = am[1];
+            var dotAt = rawId.indexOf('.');
+            var bareId = dotAt >= 0 ? rawId.slice(dotAt + 1) : rawId;
+            if(bareId && bareId.indexOf('*') === -1){
+              opts.bundleId = bareId;
+              window.__autoBundleId = bareId;
+            }
+          }
+        } catch(e) {}
         if($('#bundleToggle').checked){
           var bid = $('#bundleIdInput').value.trim();
           if(bid) opts.bundleId = bid;
@@ -797,7 +814,9 @@ $('#signBtn').addEventListener('click', function(){
     var ib = $('#installBtn');
     ib.textContent = t('تثبيت التطبيق');
     ib.style.display = 'block';
-    st.textContent = t('اكتمل التوقيع');
+    st.textContent = window.__autoBundleId
+      ? t('اكتمل التوقيع — ضُبط معرّف التطبيق على شهادتك تلقائياً')
+      : t('اكتمل التوقيع');
     btn.disabled = false; btn.style.opacity = '';
   }).catch(function(err){
     fill.style.width = '0';
