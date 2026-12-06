@@ -311,6 +311,14 @@ img{user-select:none}
   transition:background .2s ease,color .2s ease;
 }
 .seg button.on{background:#fff;color:#000}
+.site-links{display:flex;gap:12px;justify-content:center;margin-top:12px;width:100%}
+.site-link{
+  display:flex;align-items:center;justify-content:center;flex:1;max-width:264px;
+  padding:13px 0;border-radius:99px;min-height:44px;
+  font-weight:800;font-size:15px;color:var(--w100);text-decoration:none;
+  transition:transform .15s ease;
+}
+.site-link:active{transform:scale(.96)}
 .text-input{
   background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.25);
   border-radius:14px;color:#fff;font-family:inherit;font-size:15px;font-weight:700;
@@ -398,6 +406,10 @@ html[data-theme="light"] .dotst{background:#0b0b0c;box-shadow:0 0 0 4px rgba(0,0
           <button type="button" data-lang-set="ar">عربي</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
+      </div>
+      <div class="site-links">
+        <a class="site-link glass" href="https://codbaya.netlify.app" target="_blank" rel="noopener">Codbaya</a>
+        <a class="site-link glass" href="https://wall-abd.netlify.app" target="_blank" rel="noopener">WallABD</a>
       </div>
       <div class="hero-stage">
         <div class="float-card glass app">
