@@ -294,6 +294,24 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._send(404, "not found")
 
+    def do_HEAD(self):
+        # The install daemon probes the IPA with HEAD before its GET.
+        path = self.path.split("?")[0]
+        m = re.fullmatch(r"/f/([A-Za-z0-9_-]+)\.ipa", path)
+        if m:
+            fpath = os.path.join(STORE, m.group(1) + ".ipa")
+            if os.path.isfile(fpath):
+                self.send_response(200)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header(
+                    "Content-Length", str(os.path.getsize(fpath))
+                )
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                return
+        self._send(404, "not found")
+
     def do_POST(self):
         if self.path.split("?")[0] != "/up":
             self._send(404, "not found")
