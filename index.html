@@ -589,6 +589,7 @@ var STR_EN = {
 'تثبيت التطبيق':'Install App',
 'جارٍ تجهيز التثبيت…':'Preparing installation\u2026',
 'جارٍ رفع التطبيق…':'Uploading the app\u2026',
+'جارٍ رفع التطبيق وتجهيز التثبيت — قد يأخذ دقيقة…':'Uploading and preparing the install — this can take a minute\u2026',
 'رابط التثبيت مؤقت — صالح ٢٤ ساعة':'The install link is temporary \u2014 valid for 24 hours',
 'تعذّر تجهيز التثبيت':'Could not prepare the installation'
 };
@@ -835,7 +836,7 @@ $('#installBtn').addEventListener('click', function(){
       meta.title = plistVal(xml, 'CFBundleDisplayName') || plistVal(xml, 'CFBundleName') || 'App';
     });
   }).then(function(){
-    st.textContent = t('جارٍ رفع التطبيق…');
+    st.textContent = t('جارٍ رفع التطبيق وتجهيز التثبيت — قد يأخذ دقيقة…');
     var fd = new FormData();
     fd.append('bundleId', meta.bundleId);
     fd.append('version', meta.version);
@@ -845,7 +846,7 @@ $('#installBtn').addEventListener('click', function(){
   }).then(function(r){ return r.json(); })
   .then(function(res){
     if(!res || !res.ok || !res.id) throw new Error((res && res.error) || 'upload');
-    var manifestUrl = base + '/m/' + res.id + '.plist';
+    var manifestUrl = res.manifest || (base + '/m/' + res.id + '.plist');
     st.textContent = t('رابط التثبيت مؤقت — صالح ٢٤ ساعة');
     btn.disabled = false; btn.style.opacity = '';
     location.href = 'itms-services://?action=download-manifest&url=' + encodeURIComponent(manifestUrl);

@@ -1,59 +1,209 @@
 #!/usr/bin/env python3
-"""Tiny OTA install host: receives a signed IPA, serves it + a manifest.plist.
-Stdlib only. Files auto-expire after 24h. Binds localhost; a tunnel fronts it.
+"""OTA install host for the AbdDev website.
+
+Flow: the site uploads a signed IPA here (POST /up). The service then
+publishes the IPA + an install manifest into the O87l.github.io repo
+(ota/<id>/) using a repo-scoped deploy key, waits until GitHub Pages
+serves the manifest, and returns the Pages manifest URL. iOS's install
+daemon fetches manifest + IPA from o87l.github.io (the tunnel domains
+proved unreachable for the daemon from the user's phone, 2026-12-06).
+The legacy /f/<id>.ipa and /m/<id>.plist endpoints remain as a fallback.
+Files expire after 24 hours.
 """
 import json
 import os
 import re
-import secrets
+import shutil
+import subprocess
 import threading
 import time
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
 
 STORE = "/var/lib/installsvc"
-os.makedirs(STORE, exist_ok=True)
+REPO_DIR = os.path.join(STORE, "repo")
+REPO_URL = "git@github.com:O87l/O87l.github.io.git"
+PAGES_BASE = "https://o87l.github.io"
+GIT_ENV = dict(
+    os.environ,
+    GIT_SSH_COMMAND=(
+        "ssh -i /root/.ssh/ghpages_key -o IdentitiesOnly=yes "
+        "-o StrictHostKeyChecking=accept-new"
+    ),
+)
+MAX_BODY = 200 * 1024 * 1024
 TTL = 24 * 3600
-UPLOAD_LOCK = threading.Lock()
 
-
-def cleanup():
-    now = time.time()
-    try:
-        for name in os.listdir(STORE):
-            p = os.path.join(STORE, name)
-            if os.path.isfile(p) and now - os.path.getmtime(p) > TTL:
-                os.unlink(p)
-    except OSError:
-        pass
-
-
-def esc(s):
-    return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+upload_lock = threading.Lock()
+publish_lock = threading.Lock()
 
 
 def public_base(handler):
-    proto = handler.headers.get("X-Forwarded-Proto") or "https"
-    host = handler.headers.get("Host") or ""
-    return proto + "://" + host
+    try:
+        with open(os.path.join(STORE, "public-base.txt")) as f:
+            base = f.read().strip()
+            if base:
+                return base
+    except OSError:
+        pass
+    proto = handler.headers.get("X-Forwarded-Proto", "http")
+    host = handler.headers.get("Host", "127.0.0.1:8080")
+    return "%s://%s" % (proto, host)
 
 
-class H(BaseHTTPRequestHandler):
+def manifest_xml(base, ident, meta):
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+        '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+        '<plist version="1.0"><dict><key>items</key><array><dict>'
+        "<key>assets</key><array><dict><key>kind</key>"
+        "<string>software-package</string><key>url</key>"
+        "<string>%s/f/%s.ipa</string></dict></array>"
+        "<key>metadata</key><dict><key>bundle-identifier</key>"
+        "<string>%s</string><key>bundle-version</key>"
+        "<string>%s</string><key>kind</key><string>software</string>"
+        "<key>title</key><string>%s</string></dict>"
+        "</dict></array></dict></plist>"
+        % (base, ident, meta["bundleId"], meta["version"], meta["title"])
+    )
+
+
+def pages_manifest_xml(ident, meta):
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+        '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+        '<plist version="1.0"><dict><key>items</key><array><dict>'
+        "<key>assets</key><array><dict><key>kind</key>"
+        "<string>software-package</string><key>url</key>"
+        "<string>%s/ota/%s/app.ipa</string></dict></array>"
+        "<key>metadata</key><dict><key>bundle-identifier</key>"
+        "<string>%s</string><key>bundle-version</key>"
+        "<string>%s</string><key>kind</key><string>software</string>"
+        "<key>title</key><string>%s</string></dict>"
+        "</dict></array></dict></plist>"
+        % (PAGES_BASE, ident, meta["bundleId"], meta["version"], meta["title"])
+    )
+
+
+def cleanup_store():
+    now = time.time()
+    expired = []
+    try:
+        names = os.listdir(STORE)
+    except OSError:
+        return expired
+    for name in names:
+        if not name.endswith(".json"):
+            continue
+        path = os.path.join(STORE, name)
+        try:
+            if now - os.path.getmtime(path) > TTL:
+                ident = name[:-5]
+                expired.append(ident)
+                for suffix in (".json", ".ipa"):
+                    try:
+                        os.unlink(os.path.join(STORE, ident + suffix))
+                    except OSError:
+                        pass
+        except OSError:
+            pass
+    return expired
+
+
+def run_git(*args, timeout=300):
+    return subprocess.run(
+        ["git", "-C", REPO_DIR] + list(args),
+        env=GIT_ENV,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        timeout=timeout,
+    )
+
+
+def ensure_repo():
+    if not os.path.isdir(os.path.join(REPO_DIR, ".git")):
+        shutil.rmtree(REPO_DIR, ignore_errors=True)
+        subprocess.run(
+            [
+                "git", "clone", "--depth", "1", REPO_URL, REPO_DIR,
+            ],
+            env=GIT_ENV,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            timeout=600,
+            check=True,
+        )
+        run_git("config", "user.name", "installsvc")
+        run_git("config", "user.email", "installsvc@localhost")
+    else:
+        run_git("fetch", "origin", "main", timeout=120)
+        run_git("reset", "--hard", "origin/main", timeout=120)
+
+
+def publish_to_pages(ident, meta, expired):
+    """Copy the stored IPA into the site repo, push, wait for Pages."""
+    with publish_lock:
+        ensure_repo()
+        ota_dir = os.path.join(REPO_DIR, "ota", ident)
+        os.makedirs(ota_dir, exist_ok=True)
+        shutil.copyfile(
+            os.path.join(STORE, ident + ".ipa"),
+            os.path.join(ota_dir, "app.ipa"),
+        )
+        with open(os.path.join(ota_dir, "install.plist"), "w") as f:
+            f.write(pages_manifest_xml(ident, meta))
+        for old in expired:
+            shutil.rmtree(
+                os.path.join(REPO_DIR, "ota", old), ignore_errors=True
+            )
+        run_git("add", "-A")
+        status = run_git("status", "--porcelain")
+        if status.stdout.strip():
+            commit = run_git("commit", "-m", "OTA install %s" % ident)
+            if commit.returncode != 0:
+                raise RuntimeError("git commit failed")
+            push = run_git("push", "origin", "main", timeout=600)
+            if push.returncode != 0:
+                raise RuntimeError(
+                    "git push failed: %s" % push.stdout.decode("utf-8", "replace")[-300:]
+                )
+        url = "%s/ota/%s/install.plist" % (PAGES_BASE, ident)
+        deadline = time.time() + 300
+        while time.time() < deadline:
+            try:
+                req = urllib.request.Request(url, method="GET")
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    if resp.status == 200:
+                        return url
+            except Exception:
+                pass
+            time.sleep(6)
+        raise RuntimeError("Pages did not serve the manifest in time")
+
+
+class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt, *args):
-        pass
+        try:
+            with open("/var/log/installsvc.log", "a") as lf:
+                lf.write(
+                    "%s %s\n" % (time.strftime("%H:%M:%S"), fmt % args)
+                )
+        except OSError:
+            pass
 
-    def _send(self, code, body, ctype="application/json"):
-        if isinstance(body, str):
-            body = body.encode("utf-8")
+    def _send(self, code, body, ctype="text/plain; charset=utf-8"):
+        data = body.encode("utf-8") if isinstance(body, str) else body
         self.send_response(code)
         self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Length", str(len(data)))
         self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
-        if body:
-            self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(data)
 
     def do_OPTIONS(self):
         self.send_response(204)
@@ -64,120 +214,115 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        path = urlparse(self.path).path
-        if path in ("/", "/health"):
-            return self._send(200, "ok", "text/plain")
+        path = self.path.split("?")[0]
+        if path == "/health":
+            self._send(200, "ok")
+            return
         m = re.fullmatch(r"/f/([A-Za-z0-9_-]+)\.ipa", path)
         if m:
-            p = os.path.join(STORE, m.group(1) + ".ipa")
-            if not os.path.isfile(p):
-                return self._send(404, "not found", "text/plain")
-            size = os.path.getsize(p)
-            self.send_response(200)
-            self.send_header("Content-Type", "application/octet-stream")
-            self.send_header("Content-Length", str(size))
-            self.end_headers()
-            with open(p, "rb") as fh:
-                while True:
-                    chunk = fh.read(262144)
-                    if not chunk:
-                        break
-                    self.wfile.write(chunk)
+            fpath = os.path.join(STORE, m.group(1) + ".ipa")
+            if os.path.isfile(fpath):
+                size = os.path.getsize(fpath)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Content-Length", str(size))
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                with open(fpath, "rb") as f:
+                    shutil.copyfileobj(f, self.wfile, 256 * 1024)
+                return
+            self._send(404, "not found")
             return
         m = re.fullmatch(r"/m/([A-Za-z0-9_-]+)\.plist", path)
         if m:
-            meta_p = os.path.join(STORE, m.group(1) + ".json")
-            if not os.path.isfile(meta_p):
-                return self._send(404, "not found", "text/plain")
-            with open(meta_p, encoding="utf-8") as fh:
-                meta = json.load(fh)
-            ipa_url = public_base(self) + "/f/" + m.group(1) + ".ipa"
-            manifest = (
-                '<?xml version="1.0" encoding="UTF-8"?>\n'
-                '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
-                '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
-                '<plist version="1.0"><dict><key>items</key><array><dict>'
-                "<key>assets</key><array><dict><key>kind</key>"
-                "<string>software-package</string><key>url</key><string>"
-                + esc(ipa_url)
-                + "</string></dict></array>"
-                "<key>metadata</key><dict><key>bundle-identifier</key><string>"
-                + esc(meta.get("bundleId", ""))
-                + "</string><key>bundle-version</key><string>"
-                + esc(meta.get("version", "1.0"))
-                + "</string><key>kind</key><string>software</string>"
-                "<key>title</key><string>"
-                + esc(meta.get("title", "App"))
-                + "</string></dict></dict></array></dict></plist>"
-            )
-            return self._send(200, manifest, "application/xml")
-        return self._send(404, "not found", "text/plain")
+            ident = m.group(1)
+            jpath = os.path.join(STORE, ident + ".json")
+            if os.path.isfile(jpath):
+                with open(jpath) as f:
+                    meta = json.load(f)
+                self._send(
+                    200,
+                    manifest_xml(public_base(self), ident, meta),
+                    "application/xml",
+                )
+                return
+            self._send(404, "not found")
+            return
+        self._send(404, "not found")
 
     def do_POST(self):
-        if urlparse(self.path).path != "/up":
-            return self._send(404, '{"ok":false}')
+        if self.path.split("?")[0] != "/up":
+            self._send(404, "not found")
+            return
         ctype = self.headers.get("Content-Type", "")
         m = re.search(r"boundary=([^;]+)", ctype)
-        length = int(self.headers.get("Content-Length") or 0)
-        if not m or length <= 0 or length > 200 * 1024 * 1024:
-            return self._send(400, '{"ok":false,"error":"bad request"}')
-        boundary = m.group(1).strip().strip('"').encode()
-        with UPLOAD_LOCK:
-            cleanup()
-            tmp = os.path.join(STORE, "tmp-" + secrets.token_hex(6) + ".bin")
-            head = b""
-            remaining = length
-            with open(tmp, "wb") as fh:
-                while remaining > 0:
-                    chunk = self.rfile.read(min(262144, remaining))
-                    if not chunk:
-                        break
-                    if len(head) < 16384:
-                        head += chunk[: 16384 - len(head)]
-                    fh.write(chunk)
-                    remaining -= len(chunk)
-            try:
-                fields = {}
-                for fm in re.finditer(
-                    rb'name="([A-Za-z]+)"\r\n\r\n([^\r\n]{0,200})', head
-                ):
-                    fields[fm.group(1).decode()] = fm.group(2).decode(
-                        "utf-8", "replace"
-                    )
-                with open(tmp, "rb") as fh:
-                    data = fh.read()
-                marker = b'name="file"'
-                idx = data.find(marker)
-                if idx < 0:
-                    raise ValueError("no file field")
-                start = data.find(b"\r\n\r\n", idx) + 4
-                tail = b"\r\n--" + boundary
-                end = data.rfind(tail)
-                if end < start:
-                    raise ValueError("bad multipart end")
-                fid = secrets.token_urlsafe(9)
-                with open(os.path.join(STORE, fid + ".ipa"), "wb") as fh:
-                    fh.write(data[start:end])
-                meta = {
-                    "bundleId": fields.get("bundleId", ""),
-                    "version": fields.get("version", "1.0"),
-                    "title": fields.get("title", "App"),
-                }
-                with open(
-                    os.path.join(STORE, fid + ".json"), "w", encoding="utf-8"
-                ) as fh:
-                    json.dump(meta, fh)
-                return self._send(200, json.dumps({"ok": True, "id": fid}))
-            except Exception as exc:  # noqa: BLE001
-                return self._send(
-                    500, json.dumps({"ok": False, "error": str(exc)[:100]})
-                )
-            finally:
-                try:
-                    os.unlink(tmp)
-                except OSError:
-                    pass
+        length = int(self.headers.get("Content-Length", "0"))
+        if not m or length <= 0 or length > MAX_BODY:
+            self._send(400, '{"ok":false,"error":"bad request"}', "application/json")
+            return
+        boundary = ("--" + m.group(1).strip()).encode()
+        tmp = os.path.join(STORE, ".tmp-%d" % int(time.time() * 1000))
+        remaining = length
+        with open(tmp, "wb") as f:
+            while remaining > 0:
+                chunk = self.rfile.read(min(256 * 1024, remaining))
+                if not chunk:
+                    break
+                f.write(chunk)
+                remaining -= len(chunk)
+        try:
+            with open(tmp, "rb") as f:
+                raw = f.read()
+        finally:
+            os.unlink(tmp)
+        fields = {}
+        filedata = None
+        for part in raw.split(boundary):
+            if b"Content-Disposition:" not in part:
+                continue
+            head, _, body = part.partition(b"\r\n\r\n")
+            if body.endswith(b"\r\n"):
+                body = body[:-2]
+            nm = re.search(rb'name="([^"]+)"', head)
+            if not nm:
+                continue
+            name = nm.group(1).decode()
+            if b"filename=" in head:
+                filedata = body
+            else:
+                fields[name] = body.decode("utf-8", "replace")
+        if filedata is None or "bundleId" not in fields:
+            self._send(400, '{"ok":false,"error":"missing fields"}', "application/json")
+            return
+        meta = {
+            "bundleId": fields.get("bundleId", "app")[:200],
+            "version": fields.get("version", "1.0")[:50],
+            "title": fields.get("title", "App")[:100],
+        }
+        ident = "%d" % int(time.time() * 1000)
+        ident = ident + os.urandom(3).hex()
+        with upload_lock:
+            expired = cleanup_store()
+            with open(os.path.join(STORE, ident + ".ipa"), "wb") as f:
+                f.write(filedata)
+            with open(os.path.join(STORE, ident + ".json"), "w") as f:
+                json.dump(meta, f)
+        try:
+            manifest_url = publish_to_pages(ident, meta, expired)
+        except Exception as exc:  # fall back to the tunnel manifest
+            self._send(
+                200,
+                json.dumps({"ok": True, "id": ident, "error": str(exc)[:200]}),
+                "application/json",
+            )
+            return
+        self._send(
+            200,
+            json.dumps({"ok": True, "id": ident, "manifest": manifest_url}),
+            "application/json",
+        )
 
 
 if __name__ == "__main__":
-    ThreadingHTTPServer(("127.0.0.1", 8080), H).serve_forever()
+    os.makedirs(STORE, exist_ok=True)
+    ThreadingHTTPServer(("127.0.0.1", 8080), Handler).serve_forever()
