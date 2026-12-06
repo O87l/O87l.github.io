@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import threading
 import time
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -218,18 +219,61 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send(200, "ok")
             return
+        m = re.fullmatch(r"/install-redirect/([A-Za-z0-9_-]+)", path)
+        if m:
+            ident = m.group(1)
+            jpath = os.path.join(STORE, ident + ".json")
+            if os.path.isfile(jpath):
+                plist_url = "%s/m/%s.plist" % (public_base(self), ident)
+                target = (
+                    "itms-services://?action=download-manifest&url="
+                    + urllib.parse.quote(plist_url, safe="")
+                )
+                self.send_response(302)
+                self.send_header("Location", target)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            self._send(404, "not found")
+            return
         m = re.fullmatch(r"/f/([A-Za-z0-9_-]+)\.ipa", path)
         if m:
             fpath = os.path.join(STORE, m.group(1) + ".ipa")
             if os.path.isfile(fpath):
                 size = os.path.getsize(fpath)
-                self.send_response(200)
+                start, end = 0, size - 1
+                status = 200
+                range_hdr = self.headers.get("Range", "")
+                rm = re.fullmatch(r"bytes=(\d*)-(\d*)", range_hdr.strip())
+                if rm and (rm.group(1) or rm.group(2)):
+                    status = 206
+                    if rm.group(1):
+                        start = int(rm.group(1))
+                    if rm.group(2):
+                        end = int(rm.group(2)) if rm.group(1) else size - 1
+                        if not rm.group(1):
+                            start = max(0, size - int(rm.group(2)))
+                    end = min(end, size - 1)
+                self.send_response(status)
                 self.send_header("Content-Type", "application/octet-stream")
-                self.send_header("Content-Length", str(size))
+                self.send_header("Accept-Ranges", "bytes")
+                if status == 206:
+                    self.send_header(
+                        "Content-Range",
+                        "bytes %d-%d/%d" % (start, end, size),
+                    )
+                self.send_header("Content-Length", str(end - start + 1))
                 self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
                 with open(fpath, "rb") as f:
-                    shutil.copyfileobj(f, self.wfile, 256 * 1024)
+                    f.seek(start)
+                    remaining = end - start + 1
+                    while remaining > 0:
+                        chunk = f.read(min(256 * 1024, remaining))
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+                        remaining -= len(chunk)
                 return
             self._send(404, "not found")
             return
@@ -243,7 +287,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(
                     200,
                     manifest_xml(public_base(self), ident, meta),
-                    "application/xml",
+                    "application/x-plist",
                 )
                 return
             self._send(404, "not found")
@@ -307,18 +351,14 @@ class Handler(BaseHTTPRequestHandler):
                 f.write(filedata)
             with open(os.path.join(STORE, ident + ".json"), "w") as f:
                 json.dump(meta, f)
-        try:
-            manifest_url = publish_to_pages(ident, meta, expired)
-        except Exception as exc:  # fall back to the tunnel manifest
-            self._send(
-                200,
-                json.dumps({"ok": True, "id": ident, "error": str(exc)[:200]}),
-                "application/json",
-            )
-            return
+        # Respond immediately; the install button navigates to
+        # /install-redirect/<id>, which 302-redirects to itms-services
+        # (the SwiftSign delivery pattern). Pages publishing is kept
+        # available via publish_to_pages() but is no longer on the
+        # critical path.
         self._send(
             200,
-            json.dumps({"ok": True, "id": ident, "manifest": manifest_url}),
+            json.dumps({"ok": True, "id": ident}),
             "application/json",
         )
 

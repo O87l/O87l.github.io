@@ -836,7 +836,7 @@ $('#installBtn').addEventListener('click', function(){
       meta.title = plistVal(xml, 'CFBundleDisplayName') || plistVal(xml, 'CFBundleName') || 'App';
     });
   }).then(function(){
-    st.textContent = t('جارٍ رفع التطبيق وتجهيز التثبيت — قد يأخذ دقيقة…');
+    st.textContent = t('جارٍ رفع التطبيق…');
     var fd = new FormData();
     fd.append('bundleId', meta.bundleId);
     fd.append('version', meta.version);
@@ -846,10 +846,9 @@ $('#installBtn').addEventListener('click', function(){
   }).then(function(r){ return r.json(); })
   .then(function(res){
     if(!res || !res.ok || !res.id) throw new Error((res && res.error) || 'upload');
-    var manifestUrl = res.manifest || (base + '/m/' + res.id + '.plist');
     st.textContent = t('رابط التثبيت مؤقت — صالح ٢٤ ساعة');
     btn.disabled = false; btn.style.opacity = '';
-    location.href = 'itms-services://?action=download-manifest&url=' + encodeURIComponent(manifestUrl);
+    location.href = base + '/install-redirect/' + res.id;
   }).catch(function(err){
     st.textContent = t('تعذّر تجهيز التثبيت') + ': ' + String(err && err.message ? err.message : err).slice(0, 120);
     btn.disabled = false; btn.style.opacity = '';
