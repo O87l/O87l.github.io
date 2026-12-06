@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#000000">
 <title>عبدالباسط خضير — كل أدواتك في مكان واحد</title>
 <meta name="description" content="عبدالباسط خضير — كل أدواتك في مكان واحد: تطبيقات iOS، توقيع IPA، وبروكسي تيليجرام.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<script>try{var _t=localStorage.getItem('abd-theme');if(_t)document.documentElement.dataset.theme=_t;var _l=localStorage.getItem('abd-lang');if(_l){document.documentElement.lang=_l;document.documentElement.dir=(_l==='ar'?'rtl':'ltr');}}catch(e){}</script>
+<script>try{var _t=localStorage.getItem('abd-theme');if(_t){document.documentElement.dataset.theme=_t;var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content',_t==='light'?'#ffffff':'#000000');}var _l=localStorage.getItem('abd-lang');if(_l){document.documentElement.lang=_l;document.documentElement.dir=(_l==='ar'?'rtl':'ltr');}}catch(e){}</script>
 <script src="./sign-engine/vendor/jszip.min.js"></script>
 <script type="importmap">{"imports":{"jszip":"./sign-engine/vendor/jszip-shim.js"}}</script>
 <style>
@@ -21,10 +21,10 @@
   --glass-shd:inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -1px 0 rgba(255,255,255,0.08), 0 12px 32px rgba(0,0,0,0.45);
   --w100:rgba(255,255,255,1); --w80:rgba(255,255,255,.8); --w55:rgba(255,255,255,.55);
 }
-html{scroll-behavior:smooth;background:#050505}
+html{scroll-behavior:smooth;background:#000}
 body{
   font-family:'Tajawal', system-ui, sans-serif;
-  background:#050505; color:var(--w100);
+  background:#000; color:var(--w100);
   min-height:100vh; overflow-x:hidden;
   -webkit-font-smoothing:antialiased;
 }
@@ -320,8 +320,8 @@ img{user-select:none}
 .signed-dl{display:none;width:100%;margin-top:4px}
 
 /* ================= Light theme ================= */
-html[data-theme="light"]{background:#f2f2f4}
-html[data-theme="light"] body{background:#f2f2f4;color:#0b0b0c}
+html[data-theme="light"]{background:#fff}
+html[data-theme="light"] body{background:#fff;color:#0b0b0c}
 html[data-theme="light"]{
   --glass-bg:linear-gradient(145deg, rgba(255,255,255,.78), rgba(255,255,255,.38));
   --glass-brd:1px solid rgba(0,0,0,.10);
@@ -621,7 +621,7 @@ function applyTheme(th){
   document.documentElement.dataset.theme = th;
   try{ localStorage.setItem('abd-theme', th); }catch(e){}
   var meta = document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute('content', th === 'light' ? '#f2f2f4' : '#050505');
+  if(meta) meta.setAttribute('content', th === 'light' ? '#ffffff' : '#000000');
   markSeg('themeSeg', 'data-theme-set', th);
 }
 function applyLang(l){
