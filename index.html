@@ -543,9 +543,9 @@ html[data-theme="light"] .dotst{background:#0b0b0c;box-shadow:0 0 0 4px rgba(0,0
       <div class="proxy-list" id="proxyList"></div>
       <div class="manual glass">
         <h3 data-tr>الإعداد اليدوي</h3>
-        <div class="m-row"><span class="m-k" data-tr>السيرفر</span><span class="m-v">172.99.188.64</span><button class="m-copy" data-tr data-copy="172.99.188.64">'+t('نسخ')+'</button></div>
-        <div class="m-row"><span class="m-k" data-tr>المنفذ</span><span class="m-v">3576</span><button class="m-copy" data-tr data-copy="3576">'+t('نسخ')+'</button></div>
-        <div class="m-row"><span class="m-k" data-tr>المفتاح</span><span class="m-v">dda58f17fcf1ece7498b6479dc9f8a78ea</span><button class="m-copy" data-tr data-copy="dda58f17fcf1ece7498b6479dc9f8a78ea">'+t('نسخ')+'</button></div>
+        <div class="m-row"><span class="m-k" data-tr>السيرفر</span><span class="m-v">172.99.188.64</span><button class="m-copy" data-tr data-copy="172.99.188.64">نسخ</button></div>
+        <div class="m-row"><span class="m-k" data-tr>المنفذ</span><span class="m-v">3576</span><button class="m-copy" data-tr data-copy="3576">نسخ</button></div>
+        <div class="m-row"><span class="m-k" data-tr>المفتاح</span><span class="m-v">dda58f17fcf1ece7498b6479dc9f8a78ea</span><button class="m-copy" data-tr data-copy="dda58f17fcf1ece7498b6479dc9f8a78ea">نسخ</button></div>
       </div>
     </div>
   </div>
@@ -911,7 +911,7 @@ $('#proxyList').innerHTML = PROXIES.map(function(p, i){
     + '<span class="dotst'+(p.online ? '' : ' off')+'"></span>'
     + '<div style="flex:1;min-width:120px"><div class="p-name">'+t(p.name)+'</div><div class="p-ping">'+(p.ping ? p.ping + ' ms' : '—')+'</div></div>'
     + '<button class="p-btn solid" onclick="connectProxy('+i+')">'+t('اتصال')+'</button>'
-    + '<button class="p-btn" onclick="copyProxy('+i+')">'+t('نسخ')+'</button></div>';
+    + '<button class="p-btn" onclick="copyProxy('+i+')">نسخ</button></div>';
 }).join('');
 var best = bestProxy();
 $('#statPing').textContent = best && best.ping ? best.ping + ' ms' : '—';
